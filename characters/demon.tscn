@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://dl3hcniy04or0"]
+
+[ext_resource type="PackedScene" uid="uid://b2xvpl64juuee" path="res://assets/demons.glb" id="1_ditwo"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_62dyo"]
+radius = 0.8
+height = 2.5
+
+[node name="Demon" type="CharacterBody3D" unique_id=495954964]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1968248662]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2595714, 0.081668615)
+shape = SubResource("CapsuleShape3D_62dyo")
+
+[node name="Visuals" type="Node3D" parent="." unique_id=344680473]
+
+[node name="Enemy" parent="Visuals" unique_id=1481266852 instance=ExtResource("1_ditwo")]
+
+[node name="SpellSpawnPoint" type="Marker3D" parent="Visuals" unique_id=1993157291]
