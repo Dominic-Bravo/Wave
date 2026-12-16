@@ -1,7 +1,7 @@
 extends Area3D
 
 @export var speed := 14.0
-@export var damage := 15
+@export var damage := 10
 
 @onready var lifetime_timer: Timer = $LifetimeTimer
 

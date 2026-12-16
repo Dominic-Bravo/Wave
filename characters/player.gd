@@ -1,6 +1,7 @@
 extends CharacterBody3D
 
 signal health_changed(current_health: int, max_health: int)
+signal player_died
 
 const SPEED = 5.0
 const JUMP_VELOCITY = 4.5
@@ -19,6 +20,8 @@ var _attack_timer := 0.0
 @export_group("Health")
 @export var max_health := 100
 var health := 100
+@export var respawn_delay := 0.0 # Set > 0.0 (e.g., 2.0) to reload scene automatically after death anim
+@export var quit_on_death := false
 
 @export_group("Camera & Mouse Look")
 @export var mouse_sensitivity := 0.0025
@@ -37,6 +40,7 @@ var health := 100
 
 @export_group("Hit Reaction")
 @export var hit_anim := "CharacterArmature|HitRecieve"
+@export var death_anim := "CharacterArmature|Death"
 @export var hit_stun_duration := 0.25
 
 @export_group("Animation Names")
@@ -56,6 +60,7 @@ var health := 100
 var _is_rolling := false
 var _roll_timer := 0.0
 var _roll_dir := Vector3.ZERO
+var _is_dying := false
 
 var _is_hit_stunned := false
 var _hit_stun_timer := 0.0
@@ -66,10 +71,16 @@ func _ready() -> void:
 	health_changed.emit(health, max_health)
 
 func _physics_process(delta: float) -> void:
-	# Add the gravity.
+	# Always apply gravity so the character settles on the ground
 	if not is_on_floor():
 		velocity += get_gravity() * delta
-		
+
+	if _is_dying:
+		velocity.x = move_toward(velocity.x, 0.0, SPEED * 3.0 * delta)
+		velocity.z = move_toward(velocity.z, 0.0, SPEED * 3.0 * delta)
+		move_and_slide()
+		return
+
 	if _attack_timer > 0.0:
 		_attack_timer -= delta
 
@@ -107,7 +118,7 @@ func _physics_process(delta: float) -> void:
 		else:
 			velocity.x = move_toward(velocity.x, 0, SPEED)
 			velocity.z = move_toward(velocity.z, 0, SPEED)
-		
+
 		var wants_attack := Input.is_action_just_pressed("attack")
 		if not wants_attack and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 			wants_attack = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
@@ -119,7 +130,7 @@ func _physics_process(delta: float) -> void:
 	_update_animation(input_dir)
 
 func _try_attack() -> void:
-	if projectile_scene == null or spell_spawn == null:
+	if _is_dying or projectile_scene == null or spell_spawn == null:
 		return
 
 	_attack_timer = attack_cooldown
@@ -160,8 +171,38 @@ func _get_aim_point() -> Vector3:
 	return ray_end
 
 func _on_player_died() -> void:
-	print("Player defeated!")
-	# Add respawn, wave reset, or game-over logic here when ready
+	if _is_dying:
+		return
+
+	_is_dying = true
+	_is_rolling = false
+	_is_hit_stunned = false
+	_reset_visual_yaw()
+	velocity.x = 0.0
+	velocity.z = 0.0
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	player_died.emit()
+
+	var clip_len := 1.0
+	if anim_player != null and not death_anim.is_empty() and anim_player.has_animation(death_anim):
+		anim_player.speed_scale = 1.0
+		anim_player.play(death_anim, 0.08)
+		clip_len = maxf(anim_player.get_animation(death_anim).length, 0.1)
+
+	if quit_on_death:
+		get_tree().create_timer(clip_len).timeout.connect(_quit_game)
+	elif respawn_delay > 0.0:
+		var wait_time := maxf(clip_len, respawn_delay)
+		get_tree().create_timer(wait_time).timeout.connect(_reload_current_scene)
+
+func _quit_game() -> void:
+	if is_inside_tree():
+		get_tree().quit()
+
+func _reload_current_scene() -> void:
+	if is_inside_tree():
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		get_tree().reload_current_scene()
 
 func _start_roll(move_dir: Vector3) -> void:
 	_is_rolling = true
@@ -221,7 +262,7 @@ func _pick_move_animation(input_dir: Vector2) -> String:
 	return idle_anim
 
 func _update_animation(input_dir: Vector2) -> void:
-	if anim_player == null:
+	if anim_player == null or _is_dying:
 		return
 
 	# Let the hit flinch animation play without being overridden
@@ -246,7 +287,7 @@ func _update_animation(input_dir: Vector2) -> void:
 		anim_player.play(target_anim, 0.15)
 
 func take_damage(amount: int) -> void:
-	if amount <= 0 or health <= 0:
+	if amount <= 0 or health <= 0 or _is_dying:
 		return
 
 	health = maxi(health - amount, 0)
@@ -259,29 +300,16 @@ func take_damage(amount: int) -> void:
 	_start_hit_reaction()
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _is_dying:
+		return
+
 	if event.is_action_pressed("ui_cancel"):
 		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		else:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		return
-	
-	if event is InputEventMouseMotion:
-		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-			print("Mouse motion ignored; mouse_mode = ", Input.mouse_mode)
-			return
-		if camera_pivot == null:
-			print("camera_pivot is null!")
-			return
 
-		rotate_y(-event.relative.x * mouse_sensitivity)
-		camera_pivot.rotate_x(-event.relative.y * mouse_sensitivity)
-		camera_pivot.rotation.x = clampf(
-			camera_pivot.rotation.x,
-			deg_to_rad(min_pitch_deg),
-			deg_to_rad(max_pitch_deg)
-		)
-		
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		rotate_y(-event.relative.x * mouse_sensitivity)
 		camera_pivot.rotate_x(-event.relative.y * mouse_sensitivity)
