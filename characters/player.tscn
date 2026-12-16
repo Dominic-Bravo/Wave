@@ -7,7 +7,7 @@
 radius = 0.35
 height = 1.8
 
-[node name="Player" type="CharacterBody3D" unique_id=234776359]
+[node name="Player" type="CharacterBody3D" unique_id=234776359 groups=["player"]]
 script = ExtResource("1_3eadt")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1386682328]

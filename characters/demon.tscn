@@ -1,12 +1,16 @@
 [gd_scene format=3 uid="uid://dl3hcniy04or0"]
 
+[ext_resource type="Script" uid="uid://xcncj4w46d8q" path="res://characters/demon.gd" id="1_1ge86"]
 [ext_resource type="PackedScene" uid="uid://b2xvpl64juuee" path="res://assets/demons.glb" id="1_ditwo"]
+[ext_resource type="PackedScene" uid="uid://b13hikm88ikx4" path="res://skills/enemy_projectile.tscn" id="3_62dyo"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_62dyo"]
 radius = 0.8
 height = 2.5
 
 [node name="Demon" type="CharacterBody3D" unique_id=495954964]
+script = ExtResource("1_1ge86")
+projectile_scene = ExtResource("3_62dyo")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1968248662]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2595714, 0.081668615)
@@ -15,5 +19,7 @@ shape = SubResource("CapsuleShape3D_62dyo")
 [node name="Visuals" type="Node3D" parent="." unique_id=344680473]
 
 [node name="Enemy" parent="Visuals" unique_id=1481266852 instance=ExtResource("1_ditwo")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
 
 [node name="SpellSpawnPoint" type="Marker3D" parent="Visuals" unique_id=1993157291]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4194478, -2.2163918)
