@@ -8,7 +8,7 @@ extends Node3D
 @export var attack_anim := "CharacterArmature|Weapon"
 
 @onready var spawn_point: Marker3D = $Visuals/SpellSpawnPoint
-@onready var anim_player: AnimationPlayer = $Visuals/Enemy/AnimationPlayer # Adjust path to match demon.tscn
+@onready var anim_player: AnimationPlayer = $Visuals/Enemy/AnimationPlayer 
 
 var _fire_timer := 0.0
 
@@ -40,23 +40,18 @@ func _play_attack_and_fire() -> void:
 
 func _fire_at_player() -> void:
 	if projectile_scene == null:
-		push_warning("Demon missing projectile_scene!")
 		return
 	if spawn_point == null:
-		push_warning("Demon missing spawn_point ($SpellSpawnPoint)!")
 		return
 	if player == null:
-		push_warning("Demon has no player target!")
 		return
 
 	var projectile := projectile_scene.instantiate() as Area3D
 	if projectile == null:
-		push_warning("projectile_scene root is not an Area3D!")
 		return
 
 	get_tree().current_scene.add_child(projectile)
 	projectile.global_position = spawn_point.global_position
-	print("Spawned projectile at: ", projectile.global_position)
 
 	var aim_point := player.global_position + Vector3(0.0, aim_height_offset, 0.0)
 	projectile.launch(aim_point)

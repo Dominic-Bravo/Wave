@@ -20,7 +20,11 @@ var health := 100
 
 @export_group("Roll")
 @export var roll_speed := 9.0
-@export var roll_duration := 0.55	
+@export var roll_duration := 0.55
+
+@export_group("Hit Reaction")
+@export var hit_anim := "CharacterArmature|HitRecieve"
+@export var hit_stun_duration := 0.25
 
 @export_group("Animation Names")
 @export var idle_anim := "CharacterArmature|Idle"
@@ -40,14 +44,8 @@ var _is_rolling := false
 var _roll_timer := 0.0
 var _roll_dir := Vector3.ZERO
 
-@export_group("Knockdown / Get Up")
-@export var knockdown_anim := "CharacterArmature|Death"
-@export var knockdown_hold_time := 0.45
-@export var getup_duration := 0.35
-
-var _is_knocked_down := false
-var _is_getting_up := false
-var _knockdown_timer := 0.0
+var _is_hit_stunned := false
+var _hit_stun_timer := 0.0
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -60,15 +58,13 @@ func _physics_process(delta: float) -> void:
 
 	var input_dir := Vector2.ZERO
 
-	if _is_knocked_down or _is_getting_up:
-		velocity.x = 0.0
-		velocity.z = 0.0
-		_process_knockdown_state(delta)
-		move_and_slide()
-		_update_animation(input_dir)
-		return
-
-	if _is_rolling:
+	if _is_hit_stunned:
+		_hit_stun_timer -= delta
+		velocity.x = move_toward(velocity.x, 0.0, SPEED * 2.0 * delta)
+		velocity.z = move_toward(velocity.z, 0.0, SPEED * 2.0 * delta)
+		if _hit_stun_timer <= 0.0:
+			_is_hit_stunned = false
+	elif _is_rolling:
 		_roll_timer -= delta
 		velocity.x = _roll_dir.x * roll_speed
 		velocity.z = _roll_dir.z * roll_speed
@@ -97,8 +93,6 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 	_update_animation(input_dir)
-
-
 
 func _on_player_died() -> void:
 	print("Player defeated!")
@@ -129,6 +123,19 @@ func _reset_visual_yaw() -> void:
 	if visual != null:
 		visual.rotation = Vector3.ZERO
 
+func _start_hit_reaction() -> void:
+	_is_rolling = false
+	_reset_visual_yaw()
+	_is_hit_stunned = true
+
+	var clip_len := hit_stun_duration
+	if anim_player != null and not hit_anim.is_empty() and anim_player.has_animation(hit_anim):
+		anim_player.speed_scale = 1.0
+		anim_player.play(hit_anim, 0.05)
+		clip_len = maxf(anim_player.get_animation(hit_anim).length, 0.1)
+
+	_hit_stun_timer = maxf(hit_stun_duration, clip_len)
+
 func _pick_move_animation(input_dir: Vector2) -> String:
 	# In Input.get_vector(left, right, forward, back):
 	# input_dir.y < 0 is forward, input_dir.y > 0 is backward
@@ -148,44 +155,12 @@ func _pick_move_animation(input_dir: Vector2) -> String:
 		return run_forward_anim
 	return idle_anim
 
-func _start_knockdown() -> void:
-	_is_rolling = false
-	_reset_visual_yaw()
-	_is_knocked_down = true
-	_is_getting_up = false
-
-	var clip_len := 0.6
-	if anim_player != null and not knockdown_anim.is_empty() and anim_player.has_animation(knockdown_anim):
-		clip_len = maxf(anim_player.get_animation(knockdown_anim).length, 0.2)
-		anim_player.play(knockdown_anim, 0.08)
-
-	_knockdown_timer = clip_len + knockdown_hold_time
-
-func _process_knockdown_state(delta: float) -> void:
-	_knockdown_timer -= delta
-
-	if _is_knocked_down and _knockdown_timer <= 0.0:
-		_is_knocked_down = false
-		_is_getting_up = true
-		_knockdown_timer = getup_duration
-
-		if anim_player != null and not knockdown_anim.is_empty() and anim_player.has_animation(knockdown_anim):
-			var speed_scale := anim_player.get_animation(knockdown_anim).length / maxf(getup_duration, 0.1)
-			anim_player.play_backwards(knockdown_anim, 0.08)
-			anim_player.speed_scale = speed_scale
-		return
-
-	if _is_getting_up and _knockdown_timer <= 0.0:
-		_is_getting_up = false
-		if anim_player != null:
-			anim_player.speed_scale = 1.0
-
 func _update_animation(input_dir: Vector2) -> void:
 	if anim_player == null:
 		return
 
-	# Let the knockdown and reverse get-up animations run uninterrupted
-	if _is_knocked_down or _is_getting_up:
+	# Let the hit flinch animation play without being overridden
+	if _is_hit_stunned:
 		return
 
 	if _is_rolling:
@@ -216,7 +191,7 @@ func take_damage(amount: int) -> void:
 		_on_player_died()
 		return
 
-	_start_knockdown()
+	_start_hit_reaction()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
