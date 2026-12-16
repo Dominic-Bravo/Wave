@@ -10,11 +10,22 @@ extends Node3D
 @onready var spawn_point: Marker3D = $Visuals/SpellSpawnPoint
 @onready var anim_player: AnimationPlayer = $Visuals/Enemy/AnimationPlayer 
 
+@export var max_health := 100
+var health := 100
+
 var _fire_timer := 0.0
 
 func _ready() -> void:
+	health = max_health
 	if player == null:
 		player = get_tree().get_first_node_in_group("player") as Node3D
+
+func take_damage(amount: int) -> void:
+	if amount <= 0 or health <= 0:
+		return
+	health = maxi(health - amount, 0)
+	if health <= 0:
+		queue_free()
 
 func _physics_process(delta: float) -> void:
 	if player == null or projectile_scene == null or spawn_point == null:

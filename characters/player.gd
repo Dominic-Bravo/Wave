@@ -1,7 +1,20 @@
 extends CharacterBody3D
 
+signal health_changed(current_health: int, max_health: int)
+
 const SPEED = 5.0
 const JUMP_VELOCITY = 4.5
+
+@onready var camera: Camera3D = $CameraPivot/SpringArm3D/Camera3D
+@onready var spell_spawn: Marker3D = $Visual/SpellSpawnPoint
+
+@export_group("Attack")
+@export var projectile_scene: PackedScene
+@export var attack_cooldown := 0.35
+@export var max_aim_distance := 100.0
+@export var attack_anim := "CharacterArmature|Sword_Slash"
+
+var _attack_timer := 0.0
 
 @export_group("Health")
 @export var max_health := 100
@@ -50,11 +63,15 @@ var _hit_stun_timer := 0.0
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	health = max_health
+	health_changed.emit(health, max_health)
 
 func _physics_process(delta: float) -> void:
 	# Add the gravity.
 	if not is_on_floor():
 		velocity += get_gravity() * delta
+		
+	if _attack_timer > 0.0:
+		_attack_timer -= delta
 
 	var input_dir := Vector2.ZERO
 
@@ -90,9 +107,57 @@ func _physics_process(delta: float) -> void:
 		else:
 			velocity.x = move_toward(velocity.x, 0, SPEED)
 			velocity.z = move_toward(velocity.z, 0, SPEED)
+		
+		var wants_attack := Input.is_action_just_pressed("attack")
+		if not wants_attack and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+			wants_attack = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+
+		if wants_attack and _attack_timer <= 0.0:
+			_try_attack()
 
 	move_and_slide()
 	_update_animation(input_dir)
+
+func _try_attack() -> void:
+	if projectile_scene == null or spell_spawn == null:
+		return
+
+	_attack_timer = attack_cooldown
+
+	var projectile := projectile_scene.instantiate() as Area3D
+	if projectile == null:
+		return
+
+	var aim_point := _get_aim_point()
+
+	get_tree().current_scene.add_child(projectile)
+	projectile.global_position = spell_spawn.global_position
+
+	if projectile.has_method("launch"):
+		projectile.launch(aim_point)
+
+	if not attack_anim.is_empty() and anim_player != null and anim_player.has_animation(attack_anim):
+		if not _is_hit_stunned and not _is_rolling:
+			anim_player.play(attack_anim, 0.08)
+
+func _get_aim_point() -> Vector3:
+	if camera == null:
+		return global_position + (-global_transform.basis.z) * 20.0
+
+	var ray_origin := camera.global_position
+	var ray_dir := (-camera.global_transform.basis.z).normalized()
+	var ray_end := ray_origin + ray_dir * max_aim_distance
+
+	var query := PhysicsRayQueryParameters3D.create(ray_origin, ray_end)
+	query.exclude = [self]
+	query.collide_with_areas = false
+	query.collide_with_bodies = true
+
+	var result := get_world_3d().direct_space_state.intersect_ray(query)
+	if not result.is_empty():
+		return result.position
+
+	return ray_end
 
 func _on_player_died() -> void:
 	print("Player defeated!")
@@ -185,7 +250,7 @@ func take_damage(amount: int) -> void:
 		return
 
 	health = maxi(health - amount, 0)
-	print("Player took %d damage! Health: %d/%d" % [amount, health, max_health])
+	health_changed.emit(health, max_health)
 
 	if health <= 0:
 		_on_player_died()
@@ -200,7 +265,23 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		return
+	
+	if event is InputEventMouseMotion:
+		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+			print("Mouse motion ignored; mouse_mode = ", Input.mouse_mode)
+			return
+		if camera_pivot == null:
+			print("camera_pivot is null!")
+			return
 
+		rotate_y(-event.relative.x * mouse_sensitivity)
+		camera_pivot.rotate_x(-event.relative.y * mouse_sensitivity)
+		camera_pivot.rotation.x = clampf(
+			camera_pivot.rotation.x,
+			deg_to_rad(min_pitch_deg),
+			deg_to_rad(max_pitch_deg)
+		)
+		
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		rotate_y(-event.relative.x * mouse_sensitivity)
 		camera_pivot.rotate_x(-event.relative.y * mouse_sensitivity)

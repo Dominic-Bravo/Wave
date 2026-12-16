@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://dmnnxg8vvymar" path="res://levels/arena.tscn" id="1_2262g"]
 [ext_resource type="PackedScene" uid="uid://dr81vrnqgg7hq" path="res://characters/player.tscn" id="2_wdj6m"]
 [ext_resource type="PackedScene" uid="uid://dl3hcniy04or0" path="res://characters/demon.tscn" id="3_l8qe7"]
+[ext_resource type="PackedScene" uid="uid://lt4xtffla2s1" path="res://HUD/health_hud.tscn" id="4_m1504"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_wdj6m"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -31,3 +32,5 @@ shadow_enabled = true
 
 [node name="Demon" parent="." unique_id=495954964 instance=ExtResource("3_l8qe7")]
 transform = Transform3D(-0.9999977, 0, -0.0021579862, 0, 1, 0, 0.0021579862, 0, -0.9999977, 0, 0, 9.13237)
+
+[node name="HealthHud" parent="." unique_id=216382770 instance=ExtResource("4_m1504")]

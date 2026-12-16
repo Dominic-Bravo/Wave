@@ -1,0 +1,30 @@
+[gd_scene format=3 uid="uid://lt4xtffla2s1"]
+
+[ext_resource type="Script" uid="uid://crwneuqkdypax" path="res://HUD/health_hud.gd" id="1_pitm8"]
+
+[node name="HealthHud" type="CanvasLayer" unique_id=216382770]
+script = ExtResource("1_pitm8")
+
+[node name="Root" type="Control" parent="." unique_id=85289451]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="Root" unique_id=1257487289]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+mouse_filter = 2
+
+[node name="HealthBar" type="ProgressBar" parent="Root/PanelContainer" unique_id=2106179634]
+layout_mode = 2
+mouse_filter = 2
+show_percentage = false
+
+[node name="HealthLabel" type="Label" parent="Root/PanelContainer" unique_id=2959028]
+layout_mode = 2
+text = "100"

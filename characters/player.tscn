@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://d27x0hup7qmtw" path="res://characters/player.gd" id="1_3eadt"]
 [ext_resource type="PackedScene" uid="uid://csvtcktqnkmmu" path="res://assets/Man.glb" id="1_dnjla"]
+[ext_resource type="PackedScene" uid="uid://d0n6qoen1bmev" path="res://skills/Player/PlayerProjectile.tscn" id="2_tory2"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_6p3mc"]
 radius = 0.35
@@ -9,6 +10,7 @@ height = 1.8
 
 [node name="Player" type="CharacterBody3D" unique_id=234776359 groups=["player"]]
 script = ExtResource("1_3eadt")
+projectile_scene = ExtResource("2_tory2")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1386682328]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0044574738, 0.9219822, 0.12279239)
@@ -20,6 +22,7 @@ shape = SubResource("CapsuleShape3D_6p3mc")
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
 
 [node name="SpellSpawnPoint" type="Marker3D" parent="Visual" unique_id=1349199545]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1277971, -1.3044403)
 
 [node name="CameraPivot" type="Node3D" parent="." unique_id=1003620499]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
