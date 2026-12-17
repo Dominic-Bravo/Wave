@@ -4,10 +4,10 @@
 [ext_resource type="PackedScene" uid="uid://dl3hcniy04or0" path="res://characters/demon.tscn" id="2_gko6y"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_ubfh8"]
-size = Vector2(30, 30)
+size = Vector2(100, 100)
 
-[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_g21bf"]
-points = PackedVector3Array(-15, 0, -15, -15, 0, 14.999998, 14.999998, 0, -15, 14.999998, 0, 14.999998)
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_gko6y"]
+points = PackedVector3Array(-50, 0, -50, -50, 0, 50, 50, 0, -50, 50, 0, 50)
 
 [node name="Arena" type="Node3D" unique_id=1172942001]
 
@@ -16,8 +16,8 @@ points = PackedVector3Array(-15, 0, -15, -15, 0, 14.999998, 14.999998, 0, -15, 1
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Floor" unique_id=1504804295]
 mesh = SubResource("PlaneMesh_ubfh8")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor" unique_id=196687127]
-shape = SubResource("ConvexPolygonShape3D_g21bf")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor" unique_id=1068981285]
+shape = SubResource("ConvexPolygonShape3D_gko6y")
 
 [node name="EnemySpawner" type="Node3D" parent="." unique_id=673237740]
 script = ExtResource("1_svdcn")
