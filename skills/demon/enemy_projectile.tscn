@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://b13hikm88ikx4"]
 
-[ext_resource type="Script" uid="uid://b5cg1k002064k" path="res://skills/enemy_projectile.gd" id="1_044q1"]
+[ext_resource type="Script" uid="uid://b5cg1k002064k" path="res://skills/demon/enemy_projectile.gd" id="1_044q1"]
 
 [sub_resource type="SphereMesh" id="SphereMesh_t640b"]
 

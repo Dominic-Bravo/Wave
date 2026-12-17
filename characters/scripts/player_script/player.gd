@@ -1,0 +1,177 @@
+extends CharacterBody3D
+
+signal health_changed(current_health: int, max_health: int)
+signal player_died
+
+const SPEED := 5.0
+const JUMP_VELOCITY := 4.5
+
+@export_group("Camera & Mouse Look")
+@export var mouse_sensitivity := 0.0025
+@export var min_pitch_deg := -80.0
+@export var max_pitch_deg := 80.0
+
+@export_group("Zoom (1st / 3rd Person)")
+@export var min_zoom := 0.0
+@export var max_zoom := 8.0
+@export var zoom_step := 0.5
+@export var first_person_threshold := 0.35
+
+@export_group("Roll")
+@export var roll_speed := 9.0
+@export var roll_duration := 0.55
+
+@onready var camera: Camera3D = $CameraPivot/SpringArm3D/Camera3D
+@onready var spell_spawn: Marker3D = $Visual/SpellSpawnPoint
+@onready var camera_pivot: Node3D = $CameraPivot
+@onready var spring_arm: SpringArm3D = $CameraPivot/SpringArm3D
+@onready var visual: Node3D = $Visual
+@onready var anim_player: AnimationPlayer = $Visual/Man/AnimationPlayer
+
+@onready var health_comp: Node = $Components/HealthComponent
+@onready var combat_comp: Node = $Components/CombatComponent
+@onready var anim_comp: Node = $Components/AnimationComponent
+
+var _is_rolling := false
+var _roll_timer := 0.0
+var _roll_dir := Vector3.ZERO
+
+func _ready() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+	if health_comp != null:
+		if health_comp.has_method("setup"):
+			health_comp.setup(self, anim_player, visual)
+		if health_comp.has_signal("health_changed") and not health_comp.health_changed.is_connected(_on_health_changed):
+			health_comp.health_changed.connect(_on_health_changed)
+		if health_comp.has_signal("died") and not health_comp.died.is_connected(_on_died):
+			health_comp.died.connect(_on_died)
+
+	if combat_comp != null and combat_comp.has_method("setup"):
+		combat_comp.setup(self, camera, spell_spawn, anim_player)
+
+	if anim_comp != null and anim_comp.has_method("setup"):
+		anim_comp.setup(anim_player)
+
+func get_move_speed() -> float:
+	return SPEED
+
+func cancel_roll() -> void:
+	_is_rolling = false
+	_roll_timer = 0.0
+
+func take_damage(amount: int) -> void:
+	if health_comp != null and health_comp.has_method("take_damage"):
+		health_comp.take_damage(amount)
+
+func _on_health_changed(current_health: int, max_health: int) -> void:
+	health_changed.emit(current_health, max_health)
+
+func _on_died() -> void:
+	_is_rolling = false
+	player_died.emit()
+
+func _physics_process(delta: float) -> void:
+	if not is_on_floor():
+		velocity += get_gravity() * delta
+
+	var dying: bool = health_comp != null and bool(health_comp.get("is_dying")) == true
+	var stunned: bool = health_comp != null and bool(health_comp.get("is_hit_stunned")) == true
+
+	if dying:
+		velocity.x = move_toward(velocity.x, 0.0, SPEED * 3.0 * delta)
+		velocity.z = move_toward(velocity.z, 0.0, SPEED * 3.0 * delta)
+		move_and_slide()
+		return
+
+	var input_dir := Vector2.ZERO
+
+	if stunned:
+		pass
+	elif _is_rolling:
+		_roll_timer -= delta
+		velocity.x = _roll_dir.x * roll_speed
+		velocity.z = _roll_dir.z * roll_speed
+		if _roll_timer <= 0.0:
+			_is_rolling = false
+			velocity.x = 0.0
+			velocity.z = 0.0
+			if visual != null:
+				visual.rotation = Vector3.ZERO
+	else:
+		if Input.is_action_just_pressed("jump") and is_on_floor():
+			velocity.y = JUMP_VELOCITY
+
+		input_dir = Input.get_vector("move_left", "move_right", "move_frontward", "move_backward")
+		var move_dir := (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
+
+		if Input.is_action_just_pressed("roll") and is_on_floor():
+			_start_roll(move_dir)
+		elif move_dir != Vector3.ZERO:
+			velocity.x = move_dir.x * SPEED
+			velocity.z = move_dir.z * SPEED
+		else:
+			velocity.x = move_toward(velocity.x, 0, SPEED)
+			velocity.z = move_toward(velocity.z, 0, SPEED)
+
+		var wants_attack := Input.is_action_just_pressed("attack")
+		if not wants_attack and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+			wants_attack = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+
+		if wants_attack and combat_comp != null and combat_comp.has_method("try_attack"):
+			combat_comp.try_attack(false, not stunned and not _is_rolling)
+
+	move_and_slide()
+
+	if anim_comp != null and anim_comp.has_method("update_state"):
+		anim_comp.update_state(input_dir, is_on_floor(), _is_rolling, stunned or dying)
+
+func _start_roll(move_dir: Vector3) -> void:
+	_is_rolling = true
+	_roll_timer = roll_duration
+	if move_dir != Vector3.ZERO:
+		_roll_dir = move_dir
+	else:
+		var forward := (-transform.basis.z).normalized()
+		forward.y = 0.0
+		_roll_dir = forward.normalized()
+
+	velocity.x = _roll_dir.x * roll_speed
+	velocity.z = _roll_dir.z * roll_speed
+
+	if visual != null and _roll_dir.length_squared() > 0.0001:
+		var look_target := visual.global_position + Vector3(_roll_dir.x, 0.0, _roll_dir.z)
+		visual.look_at(look_target, Vector3.UP)
+
+	if anim_comp != null and anim_comp.has_method("play_roll"):
+		anim_comp.play_roll()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if health_comp != null and health_comp.is_dying:
+		return
+
+	if event.is_action_pressed("ui_cancel"):
+		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		else:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		return
+
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		rotate_y(-event.relative.x * mouse_sensitivity)
+		camera_pivot.rotate_x(-event.relative.y * mouse_sensitivity)
+		camera_pivot.rotation.x = clampf(
+			camera_pivot.rotation.x,
+			deg_to_rad(min_pitch_deg),
+			deg_to_rad(max_pitch_deg)
+		)
+
+	if event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			_set_zoom(spring_arm.spring_length - zoom_step)
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			_set_zoom(spring_arm.spring_length + zoom_step)
+
+func _set_zoom(new_length: float) -> void:
+	spring_arm.spring_length = clampf(new_length, min_zoom, max_zoom)
+	visual.visible = spring_arm.spring_length > first_person_threshold

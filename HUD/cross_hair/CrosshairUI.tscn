@@ -1,0 +1,29 @@
+[gd_scene format=3 uid="uid://cryuf6jqehh7n"]
+
+[ext_resource type="Script" uid="uid://fshi1td5bkyw" path="res://HUD/cross_hair/crosshair_ui.gd" id="1_ru3a5"]
+
+[node name="CrosshairUi" type="CanvasLayer" unique_id=1058695053]
+layer = 5
+script = ExtResource("1_ru3a5")
+
+[node name="Root" type="Control" parent="." unique_id=1940923299]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="CenterContainer" type="CenterContainer" parent="Root" unique_id=98478990]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CrosshairDot" type="ColorRect" parent="Root/CenterContainer" unique_id=1835465423]
+custom_minimum_size = Vector2(6, 6)
+layout_mode = 2
+mouse_filter = 2

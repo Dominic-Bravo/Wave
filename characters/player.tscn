@@ -1,8 +1,11 @@
 [gd_scene format=3 uid="uid://dr81vrnqgg7hq"]
 
-[ext_resource type="Script" uid="uid://d27x0hup7qmtw" path="res://characters/player.gd" id="1_3eadt"]
+[ext_resource type="Script" uid="uid://d27x0hup7qmtw" path="res://characters/scripts/player_script/player.gd" id="1_3eadt"]
 [ext_resource type="PackedScene" uid="uid://csvtcktqnkmmu" path="res://assets/Man.glb" id="1_dnjla"]
 [ext_resource type="PackedScene" uid="uid://d0n6qoen1bmev" path="res://skills/Player/PlayerProjectile.tscn" id="2_tory2"]
+[ext_resource type="Script" uid="uid://4wfhkxm3x0gp" path="res://characters/scripts/player_script/player_health.gd" id="4_x0jl3"]
+[ext_resource type="Script" uid="uid://rj28kh7onyyj" path="res://characters/scripts/player_script/player_combat.gd" id="5_evndh"]
+[ext_resource type="Script" uid="uid://lqf20gdiq5yq" path="res://characters/scripts/player_script/player_animation.gd" id="6_h1q25"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_6p3mc"]
 radius = 0.35
@@ -10,7 +13,6 @@ height = 1.8
 
 [node name="Player" type="CharacterBody3D" unique_id=234776359 groups=["player"]]
 script = ExtResource("1_3eadt")
-projectile_scene = ExtResource("2_tory2")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1386682328]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0044574738, 0.9219822, 0.12279239)
@@ -31,3 +33,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
 spring_length = 4.0
 
 [node name="Camera3D" type="Camera3D" parent="CameraPivot/SpringArm3D" unique_id=2037626396]
+
+[node name="Components" type="Node" parent="." unique_id=1332032102]
+
+[node name="HealthComponent" type="Node" parent="Components" unique_id=605316735]
+script = ExtResource("4_x0jl3")
+
+[node name="CombatComponent" type="Node" parent="Components" unique_id=1257118229]
+script = ExtResource("5_evndh")
+projectile_scene = ExtResource("2_tory2")
+
+[node name="AnimationComponent" type="Node" parent="Components" unique_id=1490965863]
+script = ExtResource("6_h1q25")

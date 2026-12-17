@@ -1,8 +1,12 @@
 [gd_scene format=3 uid="uid://dl3hcniy04or0"]
 
-[ext_resource type="Script" uid="uid://xcncj4w46d8q" path="res://characters/demon.gd" id="1_1ge86"]
+[ext_resource type="Script" uid="uid://xcncj4w46d8q" path="res://characters/scripts/demon_script/demon.gd" id="1_1ge86"]
 [ext_resource type="PackedScene" uid="uid://b2xvpl64juuee" path="res://assets/demons.glb" id="1_ditwo"]
-[ext_resource type="PackedScene" uid="uid://b13hikm88ikx4" path="res://skills/enemy_projectile.tscn" id="3_62dyo"]
+[ext_resource type="PackedScene" uid="uid://b13hikm88ikx4" path="res://skills/demon/enemy_projectile.tscn" id="3_62dyo"]
+[ext_resource type="Script" uid="uid://d162xomvlcgpl" path="res://characters/demon_health.gd" id="4_nty3c"]
+[ext_resource type="Script" uid="uid://ddprxvwkpyvhu" path="res://characters/demon_movement.gd" id="5_xg1qn"]
+[ext_resource type="Script" uid="uid://gi8sghb3j6p2" path="res://characters/demon_combat.gd" id="6_jp370"]
+[ext_resource type="Script" uid="uid://bvaodu7x7gf6v" path="res://characters/demon_animation.gd" id="7_ltewk"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_62dyo"]
 radius = 0.8
@@ -10,7 +14,6 @@ height = 2.5
 
 [node name="Demon" type="CharacterBody3D" unique_id=495954964]
 script = ExtResource("1_1ge86")
-projectile_scene = ExtResource("3_62dyo")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1968248662]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2595714, 0.081668615)
@@ -23,3 +26,18 @@ transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0
 
 [node name="SpellSpawnPoint" type="Marker3D" parent="Visuals" unique_id=1993157291]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4194478, -2.2163918)
+
+[node name="Components" type="Node" parent="." unique_id=664343369]
+
+[node name="HealthComponent" type="Node" parent="Components" unique_id=388376375]
+script = ExtResource("4_nty3c")
+
+[node name="MovementComponent" type="Node" parent="Components" unique_id=1721802528]
+script = ExtResource("5_xg1qn")
+
+[node name="CombatComponent" type="Node" parent="Components" unique_id=294403984]
+script = ExtResource("6_jp370")
+projectile_scene = ExtResource("3_62dyo")
+
+[node name="AnimationComponent" type="Node" parent="Components" unique_id=1871192546]
+script = ExtResource("7_ltewk")

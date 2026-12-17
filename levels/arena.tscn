@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dmnnxg8vvymar"]
 
-[ext_resource type="Script" uid="uid://hi0f5nqhsjf8" path="res://levels/wave_spawner.gd" id="1_svdcn"]
+[ext_resource type="Script" uid="uid://hi0f5nqhsjf8" path="res://levels/script/wave_spawner.gd" id="1_svdcn"]
 [ext_resource type="PackedScene" uid="uid://dl3hcniy04or0" path="res://characters/demon.tscn" id="2_gko6y"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_ubfh8"]
