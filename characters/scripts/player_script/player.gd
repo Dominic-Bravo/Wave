@@ -21,6 +21,19 @@ const JUMP_VELOCITY := 4.5
 @export var roll_speed := 9.0
 @export var roll_duration := 0.55
 
+@export_group("Dynamic Shoulder Camera")
+@export var side_offset_amount := 0.60
+@export var side_offset_speed := 6.5
+@export var recenter_speed := 7.5
+@export var shoulder_switch_threshold := 28.0 # Cumulative pixel motion needed to switch sides
+@export var turn_accumulator_decay := 140.0 # Pixels/sec decay when idle
+@export var shoulder_switch_cooldown := 0.35 # Seconds before another shoulder flip is allowed
+
+var _target_side_offset := 0.0
+var _current_side_offset := 0.0
+var _turn_accumulator := 0.0
+var _shoulder_cooldown_timer := 0.0
+
 @onready var camera: Camera3D = $CameraPivot/SpringArm3D/Camera3D
 @onready var spell_spawn: Marker3D = $Visual/SpellSpawnPoint
 @onready var camera_pivot: Node3D = $CameraPivot
@@ -82,6 +95,7 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0.0, SPEED * 3.0 * delta)
 		velocity.z = move_toward(velocity.z, 0.0, SPEED * 3.0 * delta)
 		move_and_slide()
+		_update_dynamic_camera(delta, Vector2.ZERO)
 		return
 
 	var input_dir := Vector2.ZERO
@@ -122,9 +136,36 @@ func _physics_process(delta: float) -> void:
 			combat_comp.try_attack(false, not stunned and not _is_rolling)
 
 	move_and_slide()
+	_update_dynamic_camera(delta, input_dir)
 
 	if anim_comp != null and anim_comp.has_method("update_state"):
 		anim_comp.update_state(input_dir, is_on_floor(), _is_rolling, stunned or dying)
+
+func _update_dynamic_camera(delta: float, input_dir: Vector2) -> void:
+	if spring_arm == null or camera == null:
+		return
+
+	if _shoulder_cooldown_timer > 0.0:
+		_shoulder_cooldown_timer = maxf(_shoulder_cooldown_timer - delta, 0.0)
+
+	# Decay accumulated mouse intent when not actively building past threshold
+	if _turn_accumulator != 0.0:
+		_turn_accumulator = move_toward(_turn_accumulator, 0.0, turn_accumulator_decay * delta)
+
+	var is_third_person := spring_arm.spring_length > first_person_threshold
+	var moving_forward := input_dir.y < -0.15 and absf(input_dir.y) >= absf(input_dir.x)
+
+	if not is_third_person or moving_forward:
+		_target_side_offset = 0.0
+		_turn_accumulator = 0.0
+
+	var rate := recenter_speed if is_zero_approx(_target_side_offset) else side_offset_speed
+	var weight := 1.0 - exp(-rate * delta)
+	_current_side_offset = lerpf(_current_side_offset, _target_side_offset, weight)
+
+	var arm_pos := spring_arm.position
+	arm_pos.x = _current_side_offset
+	spring_arm.position = arm_pos
 
 func _start_roll(move_dir: Vector3) -> void:
 	_is_rolling = true
@@ -147,7 +188,8 @@ func _start_roll(move_dir: Vector3) -> void:
 		anim_comp.play_roll()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if health_comp != null and health_comp.is_dying:
+	var dying: bool = health_comp != null and bool(health_comp.get("is_dying")) == true
+	if dying:
 		return
 
 	if event.is_action_pressed("ui_cancel"):
@@ -166,6 +208,23 @@ func _unhandled_input(event: InputEvent) -> void:
 			deg_to_rad(max_pitch_deg)
 		)
 
+		var is_third_person := spring_arm != null and spring_arm.spring_length > first_person_threshold
+		if is_third_person and _shoulder_cooldown_timer <= 0.0:
+			# Negative relative.x = looking left -> camera moves right (+side_offset_amount)
+			# Positive relative.x = looking right -> camera moves left (-side_offset_amount)
+			_turn_accumulator += event.relative.x
+
+			if _turn_accumulator <= -shoulder_switch_threshold:
+				if not is_equal_approx(_target_side_offset, side_offset_amount):
+					_target_side_offset = side_offset_amount
+					_shoulder_cooldown_timer = shoulder_switch_cooldown
+				_turn_accumulator = 0.0
+			elif _turn_accumulator >= shoulder_switch_threshold:
+				if not is_equal_approx(_target_side_offset, -side_offset_amount):
+					_target_side_offset = -side_offset_amount
+					_shoulder_cooldown_timer = shoulder_switch_cooldown
+				_turn_accumulator = 0.0
+	
 	if event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			_set_zoom(spring_arm.spring_length - zoom_step)
