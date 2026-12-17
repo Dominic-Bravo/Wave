@@ -84,6 +84,8 @@ func _on_died() -> void:
 	_is_rolling = false
 	player_died.emit()
 
+var _last_input_dir := Vector2.ZERO
+
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity += get_gravity() * delta
@@ -92,10 +94,10 @@ func _physics_process(delta: float) -> void:
 	var stunned: bool = health_comp != null and bool(health_comp.get("is_hit_stunned")) == true
 
 	if dying:
+		_last_input_dir = Vector2.ZERO
 		velocity.x = move_toward(velocity.x, 0.0, SPEED * 3.0 * delta)
 		velocity.z = move_toward(velocity.z, 0.0, SPEED * 3.0 * delta)
 		move_and_slide()
-		_update_dynamic_camera(delta, Vector2.ZERO)
 		return
 
 	var input_dir := Vector2.ZERO
@@ -135,11 +137,14 @@ func _physics_process(delta: float) -> void:
 		if wants_attack and combat_comp != null and combat_comp.has_method("try_attack"):
 			combat_comp.try_attack(false, not stunned and not _is_rolling)
 
+	_last_input_dir = input_dir
 	move_and_slide()
-	_update_dynamic_camera(delta, input_dir)
 
 	if anim_comp != null and anim_comp.has_method("update_state"):
 		anim_comp.update_state(input_dir, is_on_floor(), _is_rolling, stunned or dying)
+
+func _process(delta: float) -> void:
+	_update_dynamic_camera(delta, _last_input_dir)
 
 func _update_dynamic_camera(delta: float, input_dir: Vector2) -> void:
 	if spring_arm == null or camera == null:
