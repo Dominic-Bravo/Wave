@@ -49,6 +49,10 @@ var _is_rolling := false
 var _roll_timer := 0.0
 var _roll_dir := Vector3.ZERO
 
+
+var _is_grabbed := false
+var _grabber: Node3D = null
+	
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -68,7 +72,18 @@ func _ready() -> void:
 
 func get_move_speed() -> float:
 	return SPEED
-
+	
+func is_grabbed() -> bool:
+	return _is_grabbed
+	
+func set_grabbed(grabbed: bool, grabber: Node3D = null) -> void:
+	_is_grabbed = grabbed
+	_grabber = grabber if grabbed else null
+	if _is_grabbed:
+		cancel_roll()
+		velocity.x = 0.0
+		velocity.z = 0.0
+		
 func cancel_roll() -> void:
 	_is_rolling = false
 	_roll_timer = 0.0
@@ -92,6 +107,7 @@ func _physics_process(delta: float) -> void:
 
 	var dying: bool = health_comp != null and bool(health_comp.get("is_dying")) == true
 	var stunned: bool = health_comp != null and bool(health_comp.get("is_hit_stunned")) == true
+	var grabbed: bool = _is_grabbed
 
 	if dying:
 		_last_input_dir = Vector2.ZERO
@@ -102,8 +118,15 @@ func _physics_process(delta: float) -> void:
 
 	var input_dir := Vector2.ZERO
 
-	if stunned:
-		pass
+	if grabbed:
+		# Lock out player movement, jumping, rolling, and attacking while grabbed
+		_is_rolling = false
+		_roll_timer = 0.0
+		velocity.x = 0.0
+		velocity.z = 0.0
+	elif stunned:
+		velocity.x = move_toward(velocity.x, 0.0, SPEED * 2.0 * delta)
+		velocity.z = move_toward(velocity.z, 0.0, SPEED * 2.0 * delta)
 	elif _is_rolling:
 		_roll_timer -= delta
 		velocity.x = _roll_dir.x * roll_speed
@@ -135,13 +158,13 @@ func _physics_process(delta: float) -> void:
 			wants_attack = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
 
 		if wants_attack and combat_comp != null and combat_comp.has_method("try_attack"):
-			combat_comp.try_attack(false, not stunned and not _is_rolling)
+			combat_comp.try_attack(false, not stunned and not _is_rolling and not grabbed)
 
 	_last_input_dir = input_dir
 	move_and_slide()
 
 	if anim_comp != null and anim_comp.has_method("update_state"):
-		anim_comp.update_state(input_dir, is_on_floor(), _is_rolling, stunned or dying)
+		anim_comp.update_state(input_dir, is_on_floor(), _is_rolling, stunned or dying or grabbed)
 
 func _process(delta: float) -> void:
 	_update_dynamic_camera(delta, _last_input_dir)

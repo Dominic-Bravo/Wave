@@ -3,14 +3,14 @@ extends Node
 signal health_changed(current_health: int, max_health: int)
 signal died
 
-@export var max_health := 100
+@export var max_health := 1000
 @export var hit_anim := "CharacterArmature|HitRecieve"
 @export var death_anim := "CharacterArmature|Death"
 @export var hit_stun_duration := 0.25
 @export var respawn_delay := 0.0
 @export var quit_on_death := false
 
-var health := 100
+var health := 1000
 var is_dying := false
 var is_hit_stunned := false
 var _hit_stun_timer := 0.0

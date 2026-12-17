@@ -7,6 +7,7 @@
 [ext_resource type="Script" uid="uid://ddprxvwkpyvhu" path="res://characters/scripts/demon_script/demon_movement.gd" id="5_xg1qn"]
 [ext_resource type="Script" uid="uid://gi8sghb3j6p2" path="res://characters/scripts/demon_script/demon_combat.gd" id="6_jp370"]
 [ext_resource type="Script" uid="uid://bvaodu7x7gf6v" path="res://characters/scripts/demon_script/demon_animation.gd" id="7_ltewk"]
+[ext_resource type="PackedScene" uid="uid://xfl8i44h3doy" path="res://skills/core/grab_skill_component.tscn" id="9_jp370"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_62dyo"]
 radius = 0.8
@@ -41,3 +42,5 @@ projectile_scene = ExtResource("3_62dyo")
 
 [node name="AnimationComponent" type="Node" parent="Components" unique_id=1871192546]
 script = ExtResource("7_ltewk")
+
+[node name="GrabSkillComponent" parent="Components" unique_id=1336819347 instance=ExtResource("9_jp370")]

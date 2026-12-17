@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://xfl8i44h3doy"]
+
+[ext_resource type="Script" uid="uid://bqmf3npst2tw8" path="res://skills/core/grab_skill_component.gd" id="1_dyjps"]
+[ext_resource type="PackedScene" uid="uid://1jhf63ohd4c2" path="res://skills/demon/grab_projectile.tscn" id="2_4jbqu"]
+
+[node name="GrabSkillComponent" type="Node" unique_id=1336819347]
+script = ExtResource("1_dyjps")
+grab_projectile_scene = ExtResource("2_4jbqu")

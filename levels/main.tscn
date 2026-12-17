@@ -2,7 +2,6 @@
 
 [ext_resource type="PackedScene" uid="uid://dmnnxg8vvymar" path="res://levels/arena.tscn" id="1_2262g"]
 [ext_resource type="PackedScene" uid="uid://dr81vrnqgg7hq" path="res://characters/player.tscn" id="2_wdj6m"]
-[ext_resource type="PackedScene" uid="uid://dl3hcniy04or0" path="res://characters/demon.tscn" id="3_l8qe7"]
 [ext_resource type="PackedScene" uid="uid://lt4xtffla2s1" path="res://HUD/health_hud.tscn" id="4_m1504"]
 [ext_resource type="PackedScene" uid="uid://cryuf6jqehh7n" path="res://HUD/cross_hair/CrosshairUI.tscn" id="5_ifaiv"]
 
@@ -30,9 +29,6 @@ shadow_enabled = true
 [node name="Arena" parent="." unique_id=1172942001 instance=ExtResource("1_2262g")]
 
 [node name="Player" parent="." unique_id=234776359 instance=ExtResource("2_wdj6m")]
-
-[node name="Demon" parent="." unique_id=495954964 instance=ExtResource("3_l8qe7")]
-transform = Transform3D(-0.9999977, 0, -0.0021579862, 0, 1, 0, 0.0021579862, 0, -0.9999977, 0, 0, 9.13237)
 
 [node name="HealthHud" parent="." unique_id=216382770 instance=ExtResource("4_m1504")]
 
