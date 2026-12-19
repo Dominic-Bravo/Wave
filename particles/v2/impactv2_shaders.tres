@@ -1,0 +1,38 @@
+[gd_resource type="VisualShader" format=3 uid="uid://dfge5lma7n8qd"]
+
+[sub_resource type="VisualShaderNodeInput" id="VisualShaderNodeInput_6sdlf"]
+expanded_output_ports = [0]
+input_name = "color"
+
+[sub_resource type="VisualShaderNodeTexture2DParameter" id="VisualShaderNodeTexture2DParameter_cu0i6"]
+parameter_name = "Hit_Texture"
+texture_type = 1
+
+[sub_resource type="VisualShaderNodeTexture" id="VisualShaderNodeTexture_5qp0l"]
+expanded_output_ports = [0]
+source = 5
+texture_type = 1
+
+[sub_resource type="VisualShaderNodeFloatOp" id="VisualShaderNodeFloatOp_rr248"]
+operator = 2
+
+[sub_resource type="VisualShaderNodeBillboard" id="VisualShaderNodeBillboard_p2sod"]
+billboard_type = 3
+keep_scale = true
+
+[resource]
+flags/unshaded = true
+nodes/vertex/0/position = Vector2(740, 60)
+nodes/vertex/1/node = SubResource("VisualShaderNodeBillboard_p2sod")
+nodes/vertex/1/position = Vector2(180, 80)
+nodes/vertex/connections = PackedInt32Array(1, 0, 0, 10)
+nodes/fragment/0/position = Vector2(520, 120)
+nodes/fragment/1/node = SubResource("VisualShaderNodeInput_6sdlf")
+nodes/fragment/1/position = Vector2(-140, 120)
+nodes/fragment/2/node = SubResource("VisualShaderNodeTexture2DParameter_cu0i6")
+nodes/fragment/2/position = Vector2(-620, 360)
+nodes/fragment/3/node = SubResource("VisualShaderNodeTexture_5qp0l")
+nodes/fragment/3/position = Vector2(-280, 440)
+nodes/fragment/4/node = SubResource("VisualShaderNodeFloatOp_rr248")
+nodes/fragment/4/position = Vector2(240, 420)
+nodes/fragment/connections = PackedInt32Array(1, 0, 0, 0, 2, 0, 3, 2, 3, 1, 4, 0, 1, 4, 4, 1, 4, 0, 0, 1)
