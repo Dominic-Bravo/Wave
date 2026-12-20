@@ -3,6 +3,11 @@ extends CharacterBody3D
 signal health_changed(current_health: int, max_health: int)
 signal player_died
 
+enum ShoulderSide {
+	LEFT,
+	RIGHT,
+}
+
 const SPEED := 5.0
 const JUMP_VELOCITY := 4.5
 
@@ -10,6 +15,7 @@ const JUMP_VELOCITY := 4.5
 @export var mouse_sensitivity := 0.0025
 @export var min_pitch_deg := -80.0
 @export var max_pitch_deg := 80.0
+@export var turn_speed := 12.0
 
 @export_group("Zoom (1st / 3rd Person)")
 @export var min_zoom := 0.0
@@ -22,17 +28,17 @@ const JUMP_VELOCITY := 4.5
 @export var roll_duration := 0.55
 
 @export_group("Dynamic Shoulder Camera")
+@export var shoulder_side: ShoulderSide = ShoulderSide.RIGHT
 @export var side_offset_amount := 0.60
 @export var side_offset_speed := 6.5
 @export var recenter_speed := 7.5
-@export var shoulder_switch_threshold := 28.0 # Cumulative pixel motion needed to switch sides
-@export var turn_accumulator_decay := 140.0 # Pixels/sec decay when idle
-@export var shoulder_switch_cooldown := 0.35 # Seconds before another shoulder flip is allowed
+
+@export_group("Jump Effects")
+@export var jump_shockwave_scene: PackedScene
+@export var shockwave_feet_offset := Vector3(0.0, 0.9, 0.0) # Raise Y to match mid-body height
 
 var _target_side_offset := 0.0
 var _current_side_offset := 0.0
-var _turn_accumulator := 0.0
-var _shoulder_cooldown_timer := 0.0
 
 @onready var camera: Camera3D = $CameraPivot/SpringArm3D/Camera3D
 @onready var spell_spawn: Marker3D = $Visual/SpellSpawnPoint
@@ -48,13 +54,17 @@ var _shoulder_cooldown_timer := 0.0
 var _is_rolling := false
 var _roll_timer := 0.0
 var _roll_dir := Vector3.ZERO
-
+var _is_free_looking := false
+var _last_input_dir := Vector2.ZERO
 
 var _is_grabbed := false
 var _grabber: Node3D = null
-	
+
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+	if camera_pivot != null:
+		camera_pivot.rotation.z = 0.0
 
 	if health_comp != null:
 		if health_comp.has_method("setup"):
@@ -72,10 +82,10 @@ func _ready() -> void:
 
 func get_move_speed() -> float:
 	return SPEED
-	
+
 func is_grabbed() -> bool:
 	return _is_grabbed
-	
+
 func set_grabbed(grabbed: bool, grabber: Node3D = null) -> void:
 	_is_grabbed = grabbed
 	_grabber = grabber if grabbed else null
@@ -83,7 +93,7 @@ func set_grabbed(grabbed: bool, grabber: Node3D = null) -> void:
 		cancel_roll()
 		velocity.x = 0.0
 		velocity.z = 0.0
-		
+
 func cancel_roll() -> void:
 	_is_rolling = false
 	_roll_timer = 0.0
@@ -99,8 +109,6 @@ func _on_died() -> void:
 	_is_rolling = false
 	player_died.emit()
 
-var _last_input_dir := Vector2.ZERO
-
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity += get_gravity() * delta
@@ -110,6 +118,7 @@ func _physics_process(delta: float) -> void:
 	var grabbed: bool = _is_grabbed
 
 	if dying:
+		_is_free_looking = false
 		_last_input_dir = Vector2.ZERO
 		velocity.x = move_toward(velocity.x, 0.0, SPEED * 3.0 * delta)
 		velocity.z = move_toward(velocity.z, 0.0, SPEED * 3.0 * delta)
@@ -117,6 +126,8 @@ func _physics_process(delta: float) -> void:
 		return
 
 	var input_dir := Vector2.ZERO
+	var can_control := not grabbed and not stunned and not _is_rolling
+	_is_free_looking = false
 
 	if grabbed:
 		# Lock out player movement, jumping, rolling, and attacking while grabbed
@@ -140,9 +151,19 @@ func _physics_process(delta: float) -> void:
 	else:
 		if Input.is_action_just_pressed("jump") and is_on_floor():
 			velocity.y = JUMP_VELOCITY
+			_spawn_jump_shockwave()
 
 		input_dir = Input.get_vector("move_left", "move_right", "move_frontward", "move_backward")
-		var move_dir := (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
+		_is_free_looking = can_control and input_dir.length_squared() < 0.001 and is_on_floor()
+
+		var move_dir := Vector3.ZERO
+		if input_dir.length_squared() >= 0.001:
+			# Smoothly return camera_pivot yaw to 0.0 (back to normal behind character) while moving
+			camera_pivot.rotation.y = lerpf(camera_pivot.rotation.y, 0.0, turn_speed * delta)
+			if absf(camera_pivot.rotation.y) < 0.01:
+				camera_pivot.rotation.y = 0.0
+
+			move_dir = (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
 
 		if Input.is_action_just_pressed("roll") and is_on_floor():
 			_start_roll(move_dir)
@@ -166,26 +187,51 @@ func _physics_process(delta: float) -> void:
 	if anim_comp != null and anim_comp.has_method("update_state"):
 		anim_comp.update_state(input_dir, is_on_floor(), _is_rolling, stunned or dying or grabbed)
 
-func _process(delta: float) -> void:
-	_update_dynamic_camera(delta, _last_input_dir)
+func _spawn_jump_shockwave() -> void:
+	if jump_shockwave_scene == null:
+		return
 
-func _update_dynamic_camera(delta: float, input_dir: Vector2) -> void:
+	var fx := jump_shockwave_scene.instantiate()
+	if fx == null:
+		return
+
+	var parent_node := get_tree().current_scene if get_tree().current_scene != null else get_parent()
+	if parent_node == null:
+		return
+
+	parent_node.add_child(fx)
+
+	if fx is Node3D:
+		var fx_3d := fx as Node3D
+		fx_3d.global_position = global_position + shockwave_feet_offset
+		fx_3d.global_rotation = Vector3.ZERO
+
+	if fx is GPUParticles3D:
+		var particles := fx as GPUParticles3D
+		particles.emitting = false
+		particles.restart()
+		particles.emitting = true
+		var cleanup_time := maxf(particles.lifetime + 0.2, 0.25)
+		get_tree().create_timer(cleanup_time).timeout.connect(func() -> void:
+			if is_instance_valid(fx):
+				fx.queue_free()
+		)
+
+func _process(delta: float) -> void:
+	_update_dynamic_camera(delta)
+
+func _get_fixed_shoulder_offset() -> float:
+	return -side_offset_amount if shoulder_side == ShoulderSide.LEFT else side_offset_amount
+
+func _update_dynamic_camera(delta: float) -> void:
 	if spring_arm == null or camera == null:
 		return
 
-	if _shoulder_cooldown_timer > 0.0:
-		_shoulder_cooldown_timer = maxf(_shoulder_cooldown_timer - delta, 0.0)
-
-	# Decay accumulated mouse intent when not actively building past threshold
-	if _turn_accumulator != 0.0:
-		_turn_accumulator = move_toward(_turn_accumulator, 0.0, turn_accumulator_decay * delta)
-
 	var is_third_person := spring_arm.spring_length > first_person_threshold
-	var moving_forward := input_dir.y < -0.15 and absf(input_dir.y) >= absf(input_dir.x)
-
-	if not is_third_person or moving_forward:
+	if not is_third_person:
 		_target_side_offset = 0.0
-		_turn_accumulator = 0.0
+	else:
+		_target_side_offset = _get_fixed_shoulder_offset()
 
 	var rate := recenter_speed if is_zero_approx(_target_side_offset) else side_offset_speed
 	var weight := 1.0 - exp(-rate * delta)
@@ -228,31 +274,22 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		rotate_y(-event.relative.x * mouse_sensitivity)
-		camera_pivot.rotate_x(-event.relative.y * mouse_sensitivity)
+		var motion := event as InputEventMouseMotion
+		var yaw_delta: float = -motion.relative.x * mouse_sensitivity
+		var pitch_delta: float = -motion.relative.y * mouse_sensitivity
+
+		if _is_free_looking:
+			camera_pivot.rotation.y = wrapf(camera_pivot.rotation.y + yaw_delta, -PI, PI)
+		else:
+			rotation.y = wrapf(rotation.y + yaw_delta, -PI, PI)
+
 		camera_pivot.rotation.x = clampf(
-			camera_pivot.rotation.x,
+			camera_pivot.rotation.x + pitch_delta,
 			deg_to_rad(min_pitch_deg),
 			deg_to_rad(max_pitch_deg)
 		)
+		camera_pivot.rotation.z = 0.0
 
-		var is_third_person := spring_arm != null and spring_arm.spring_length > first_person_threshold
-		if is_third_person and _shoulder_cooldown_timer <= 0.0:
-			# Negative relative.x = looking left -> camera moves right (+side_offset_amount)
-			# Positive relative.x = looking right -> camera moves left (-side_offset_amount)
-			_turn_accumulator += event.relative.x
-
-			if _turn_accumulator <= -shoulder_switch_threshold:
-				if not is_equal_approx(_target_side_offset, side_offset_amount):
-					_target_side_offset = side_offset_amount
-					_shoulder_cooldown_timer = shoulder_switch_cooldown
-				_turn_accumulator = 0.0
-			elif _turn_accumulator >= shoulder_switch_threshold:
-				if not is_equal_approx(_target_side_offset, -side_offset_amount):
-					_target_side_offset = -side_offset_amount
-					_shoulder_cooldown_timer = shoulder_switch_cooldown
-				_turn_accumulator = 0.0
-	
 	if event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			_set_zoom(spring_arm.spring_length - zoom_step)

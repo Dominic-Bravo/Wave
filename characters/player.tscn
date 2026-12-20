@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://d27x0hup7qmtw" path="res://characters/scripts/player_script/player.gd" id="1_3eadt"]
 [ext_resource type="PackedScene" uid="uid://csvtcktqnkmmu" path="res://assets/Man.glb" id="1_dnjla"]
+[ext_resource type="PackedScene" uid="uid://bwwrmvr1maibh" path="res://vfx/jump_shockwave/vfx_action_shockwave.tscn" id="2_6t23p"]
 [ext_resource type="PackedScene" uid="uid://d0n6qoen1bmev" path="res://skills/Player/PlayerProjectile.tscn" id="2_tory2"]
 [ext_resource type="PackedScene" uid="uid://dl8rypshptj7v" path="res://vfx/hit_flash/hit_flash_vfx.tscn" id="4_j31ep"]
 [ext_resource type="Script" uid="uid://4wfhkxm3x0gp" path="res://characters/scripts/player_script/player_health.gd" id="4_x0jl3"]
@@ -14,6 +15,7 @@ height = 1.8
 
 [node name="Player" type="CharacterBody3D" unique_id=234776359 groups=["player"]]
 script = ExtResource("1_3eadt")
+jump_shockwave_scene = ExtResource("2_6t23p")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1386682328]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0044574738, 0.9219822, 0.12279239)

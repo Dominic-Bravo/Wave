@@ -1,0 +1,20 @@
+[gd_resource type="ParticleProcessMaterial" format=3 uid="uid://iajmkku1s4mf"]
+
+[sub_resource type="Gradient" id="Gradient_6ik8i"]
+colors = PackedColorArray(1, 0, 0, 1, 1, 0.99309444, 0.012498736, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_uv8cc"]
+gradient = SubResource("Gradient_6ik8i")
+
+[sub_resource type="Curve" id="Curve_uv8cc"]
+_limits = [0.0, 1.0, 0.0, 2.0]
+_data = [Vector2(0.022471905, 0), 0.0, 0.0, 0, 0, Vector2(1.9925094, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_6ik8i"]
+curve = SubResource("Curve_uv8cc")
+
+[resource]
+gravity = Vector3(0, 0, 0)
+scale_curve = SubResource("CurveTexture_6ik8i")
+color_ramp = SubResource("GradientTexture1D_uv8cc")

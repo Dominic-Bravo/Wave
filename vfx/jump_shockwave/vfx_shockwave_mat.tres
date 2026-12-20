@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://b4buetvf4jsoh"]
+
+[ext_resource type="Shader" uid="uid://bthrpdvunsa2a" path="res://vfx/shaders/vfx_ground_shockwave.gdshader" id="1_0ox6u"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_0ox6u")
+shader_parameter/ring_color = Color(0.25, 0.75, 1, 1)
+shader_parameter/ring_radius = 0.34
+shader_parameter/ring_thickness = 0.06
+shader_parameter/edge_softness = 0.04
+shader_parameter/intensity = 1.8000000855
