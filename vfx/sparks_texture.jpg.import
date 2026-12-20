@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dvt3k3kwav8tg"
-path.s3tc="res://.godot/imported/sparks_texture.jpg-e5e65ce5aa932ce81373e1bba5f73431.s3tc.ctex"
+path.s3tc="res://.godot/imported/sparks_texture.jpg-2e75a681f70f94ee85180a941c671eba.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://particles/sparks_texture.jpg"
-dest_files=["res://.godot/imported/sparks_texture.jpg-e5e65ce5aa932ce81373e1bba5f73431.s3tc.ctex"]
+source_file="res://vfx/sparks_texture.jpg"
+dest_files=["res://.godot/imported/sparks_texture.jpg-2e75a681f70f94ee85180a941c671eba.s3tc.ctex"]
 
 [params]
 

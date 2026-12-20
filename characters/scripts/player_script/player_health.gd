@@ -9,6 +9,8 @@ signal died
 @export var hit_stun_duration := 0.25
 @export var respawn_delay := 0.0
 @export var quit_on_death := false
+@export var hit_flash_scene: PackedScene
+@export var hit_flash_duration := 0.12
 
 var health := 1000
 var is_dying := false
@@ -18,6 +20,7 @@ var _hit_stun_timer := 0.0
 var _player: CharacterBody3D
 var _anim_player: AnimationPlayer
 var _visual: Node3D
+var _hit_flash: Node3D
 
 func setup(player: CharacterBody3D, anim_player: AnimationPlayer, visual: Node3D) -> void:
 	_player = player
@@ -25,6 +28,11 @@ func setup(player: CharacterBody3D, anim_player: AnimationPlayer, visual: Node3D
 	_visual = visual
 	health = max_health
 	health_changed.emit(health, max_health)
+	
+	if hit_flash_scene != null and _visual != null:
+		_hit_flash = hit_flash_scene.instantiate() as Node3D
+		_visual.add_child(_hit_flash)
+		_hit_flash.setup(_visual)
 
 func _physics_process(delta: float) -> void:
 	if is_dying or not is_hit_stunned:
@@ -42,7 +50,10 @@ func _physics_process(delta: float) -> void:
 func take_damage(amount: int) -> void:
 	if amount <= 0 or health <= 0 or is_dying:
 		return
-
+	
+	if _hit_flash != null:
+		_hit_flash.trigger_hit(hit_flash_duration)
+	
 	health = maxi(health - amount, 0)
 	health_changed.emit(health, max_health)
 

@@ -6,16 +6,25 @@ signal died
 
 @export var max_health := 100
 @export var hit_stun_duration := 0.25
+@export var hit_flash_scene: PackedScene
+@export var hit_flash_duration := 0.12
 
 var health := 100
 var is_dying := false
 var is_hit_stunned := false
 var _hit_stun_timer := 0.0
 var _demon: Node3D
+var _hit_flash: Node3D
 
 func setup(demon: Node3D) -> void:
 	_demon = demon
 	health = max_health
+	
+	# character body hit flash upon taking damage.
+	if hit_flash_scene != null and _demon != null:
+		_hit_flash = hit_flash_scene.instantiate() as Node3D
+		_demon.add_child(_hit_flash)
+		_hit_flash.setup(_demon)
 
 func _physics_process(delta: float) -> void:
 	if is_dying or not is_hit_stunned:
@@ -29,7 +38,10 @@ func _physics_process(delta: float) -> void:
 func take_damage(amount: int, hit_clip_length: float) -> void:
 	if amount <= 0 or health <= 0 or is_dying:
 		return
-
+	
+	if _hit_flash != null:
+		_hit_flash.trigger_hit(hit_flash_duration)
+	
 	health = maxi(health - amount, 0)
 	if health <= 0:
 		_start_death()

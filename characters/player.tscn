@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://d27x0hup7qmtw" path="res://characters/scripts/player_script/player.gd" id="1_3eadt"]
 [ext_resource type="PackedScene" uid="uid://csvtcktqnkmmu" path="res://assets/Man.glb" id="1_dnjla"]
 [ext_resource type="PackedScene" uid="uid://d0n6qoen1bmev" path="res://skills/Player/PlayerProjectile.tscn" id="2_tory2"]
+[ext_resource type="PackedScene" uid="uid://dl8rypshptj7v" path="res://vfx/hit_flash/hit_flash_vfx.tscn" id="4_j31ep"]
 [ext_resource type="Script" uid="uid://4wfhkxm3x0gp" path="res://characters/scripts/player_script/player_health.gd" id="4_x0jl3"]
 [ext_resource type="Script" uid="uid://rj28kh7onyyj" path="res://characters/scripts/player_script/player_combat.gd" id="5_evndh"]
 [ext_resource type="Script" uid="uid://lqf20gdiq5yq" path="res://characters/scripts/player_script/player_animation.gd" id="6_h1q25"]
@@ -39,6 +40,7 @@ spring_length = 4.0
 
 [node name="HealthComponent" type="Node" parent="Components" unique_id=605316735]
 script = ExtResource("4_x0jl3")
+hit_flash_scene = ExtResource("4_j31ep")
 
 [node name="CombatComponent" type="Node" parent="Components" unique_id=1257118229]
 script = ExtResource("5_evndh")

@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://dl8rypshptj7v"]
+
+[ext_resource type="Script" uid="uid://bi0qq52j3bxrh" path="res://vfx/hit_flash/hit_flash_vfx.gd" id="1_tq37h"]
+[ext_resource type="Shader" uid="uid://dtuu2xmlsd60n" path="res://vfx/hit_flash/hit_flash_3d.gdshader" id="2_benn1"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_7rcdo"]
+render_priority = 0
+shader = ExtResource("2_benn1")
+shader_parameter/flash_color = Color(0.7282418, 0.91650254, 1, 1)
+shader_parameter/flash_amount = 0.0
+shader_parameter/flash_emission_strength = 1.0
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_c03bt"]
+
+[node name="HitFlashVFX" type="Node3D" unique_id=901468833]
+script = ExtResource("1_tq37h")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1064510570]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0310843, 0)
+material_override = SubResource("ShaderMaterial_7rcdo")
+mesh = SubResource("CapsuleMesh_c03bt")

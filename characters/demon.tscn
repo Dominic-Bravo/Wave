@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://xcncj4w46d8q" path="res://characters/scripts/demon_script/demon.gd" id="1_1ge86"]
 [ext_resource type="PackedScene" uid="uid://b2xvpl64juuee" path="res://assets/demons.glb" id="1_ditwo"]
 [ext_resource type="PackedScene" uid="uid://b13hikm88ikx4" path="res://skills/demon/enemy_projectile.tscn" id="3_62dyo"]
+[ext_resource type="PackedScene" uid="uid://dl8rypshptj7v" path="res://vfx/hit_flash/hit_flash_vfx.tscn" id="4_jp370"]
 [ext_resource type="Script" uid="uid://d162xomvlcgpl" path="res://characters/scripts/demon_script/demon_health.gd" id="4_nty3c"]
 [ext_resource type="Script" uid="uid://ddprxvwkpyvhu" path="res://characters/scripts/demon_script/demon_movement.gd" id="5_xg1qn"]
 [ext_resource type="Script" uid="uid://gi8sghb3j6p2" path="res://characters/scripts/demon_script/demon_combat.gd" id="6_jp370"]
@@ -32,6 +33,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4194478, -2.2163918)
 
 [node name="HealthComponent" type="Node" parent="Components" unique_id=388376375]
 script = ExtResource("4_nty3c")
+hit_flash_scene = ExtResource("4_jp370")
 
 [node name="MovementComponent" type="Node" parent="Components" unique_id=1721802528]
 script = ExtResource("5_xg1qn")
