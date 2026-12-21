@@ -1,0 +1,72 @@
+[gd_scene format=3 uid="uid://cav0xlmvympa8"]
+
+[ext_resource type="Material" uid="uid://rcn0ad84ww05" path="res://vfx/fire_projectile/fire/fire_projectile_material_3d.tres" id="1_2x7fa"]
+[ext_resource type="Material" uid="uid://bh7p8cmqmtt0g" path="res://vfx/fire_projectile/fire/fire_projectile_process_material.tres" id="2_iyq7y"]
+[ext_resource type="Material" uid="uid://br2jmifmmwdkn" path="res://vfx/fire_projectile/sparks/sparks_standard_material_3d.tres" id="3_2i3cd"]
+[ext_resource type="Material" uid="uid://b1y8ky38uggj6" path="res://vfx/fire_projectile/sparks/sparks_process_material.tres" id="4_b2yda"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_6brqi"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_iyq7y"]
+
+[sub_resource type="Animation" id="Animation_2jmi5"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("OmniLight3D:light_energy")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [2.486]
+}
+
+[sub_resource type="Animation" id="Animation_mxw5t"]
+resource_name = "init"
+length = 2.0
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("OmniLight3D:light_energy")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.36666667, 0.9, 1, 1.3666667, 1.9333333),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [2.486, 8.086, 1.229, 2.486, 8.086, 1.229]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_3ykeh"]
+_data = {
+&"RESET": SubResource("Animation_2jmi5"),
+&"init": SubResource("Animation_mxw5t")
+}
+
+[node name="VFX_Fire" type="Node3D" unique_id=2001540027]
+
+[node name="Fire" type="GPUParticles3D" parent="." unique_id=448395146]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0437253, 0)
+material_override = ExtResource("1_2x7fa")
+amount = 50
+lifetime = 1.2
+process_material = ExtResource("2_iyq7y")
+draw_pass_1 = SubResource("QuadMesh_6brqi")
+
+[node name="Sparks" type="GPUParticles3D" parent="." unique_id=604819715]
+transform = Transform3D(0.9999325, 0.003997748, -0.01090863, -0.0043028668, 0.9995961, -0.028090026, 0.01079192, 0.028135072, 0.9995459, 0.005505979, 0.027255595, -0.029593468)
+material_override = ExtResource("3_2i3cd")
+amount = 35
+process_material = ExtResource("4_b2yda")
+draw_pass_1 = SubResource("QuadMesh_iyq7y")
+
+[node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=574852577]
+light_color = Color(1.5928401, 0.8118733, 0, 1)
+light_energy = 2.486
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1096890749]
+libraries/ = SubResource("AnimationLibrary_3ykeh")
+autoplay = &"init"

@@ -1,0 +1,12 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://rcn0ad84ww05"]
+
+[ext_resource type="Texture2D" uid="uid://cyi0imagnloxb" path="res://vfx/fire_projectile/T_fire01.png" id="1_dclds"]
+
+[resource]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+albedo_texture = ExtResource("1_dclds")
+albedo_texture_force_srgb = true
+billboard_mode = 3

@@ -1,0 +1,26 @@
+[gd_resource type="ParticleProcessMaterial" format=3 uid="uid://b1y8ky38uggj6"]
+
+[sub_resource type="Curve" id="Curve_v23i7"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.13225806, 0.93277305), 0.0, 0.0, 0, 0, Vector2(0.26451614, 0.8571428), 0.0, 0.0, 0, 0, Vector2(0.38064516, 0.5210084), 0.0, 0.0, 0, 0, Vector2(0.4967742, 0.815126), 0.0, 0.0, 0, 0, Vector2(0.5419355, 0.025210023), 0.0, 0.0, 0, 0, Vector2(0.61290324, 0.6638655), 0.0, 0.0, 0, 0, Vector2(0.68064517, 0.95798314), 0.0, 0.0, 0, 0, Vector2(0.7741935, 0.17647064), 0.0, 0.0, 0, 0, Vector2(0.81935483, 0.8991596), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 11
+
+[sub_resource type="CurveTexture" id="CurveTexture_lybxl"]
+curve = SubResource("Curve_v23i7")
+
+[resource]
+lifetime_randomness = 0.1
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.8
+emission_ring_radius = 0.6
+emission_ring_inner_radius = 0.4
+emission_ring_cone_angle = 90.0
+direction = Vector3(0, 1, 0)
+spread = 26.0
+initial_velocity_min = 0.5
+initial_velocity_max = 2.0
+gravity = Vector3(0, 1, 0)
+scale_min = 0.04
+scale_max = 0.089999996
+scale_curve = SubResource("CurveTexture_lybxl")
+color = Color(1.1533817, 1.0972579, 0.027702162, 1)
