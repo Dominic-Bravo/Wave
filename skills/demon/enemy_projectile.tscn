@@ -19,7 +19,7 @@ mesh = SubResource("SphereMesh_t640b")
 shape = SubResource("ConcavePolygonShape3D_044q1")
 
 [node name="LifetimeTimer" type="Timer" parent="." unique_id=1559646075]
-wait_time = 4.0
+wait_time = 2.0
 
 [node name="VFX_Fire" parent="." unique_id=2001540027 instance=ExtResource("2_1jp5m")]
 transform = Transform3D(0.9999799, -0.00049234997, -0.00632197, -0.006338733, -0.1049258, -0.9944598, -0.0001737139, 0.99447995, -0.104926795, 0, 0, 0)

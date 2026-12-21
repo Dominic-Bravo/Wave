@@ -1,0 +1,66 @@
+[gd_scene format=3 uid="uid://sdvhn86pqpw0"]
+
+[ext_resource type="Shader" uid="uid://bqsj31or60xgb" path="res://vfx/muzzle_shockwave/muzzle_shockwave.gdshader" id="1_5x41w"]
+[ext_resource type="Texture2D" uid="uid://cxviu1jykkojx" path="res://vfx/muzzle_shockwave/hit_texture.jpg" id="2_frirj"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_e2f50"]
+render_priority = 0
+shader = ExtResource("1_5x41w")
+shader_parameter/shock_color = Color(1, 0.80777264, 0.1044544, 1)
+shader_parameter/shock_texture = ExtResource("2_frirj")
+shader_parameter/texture_mix = 0.6570000312075
+shader_parameter/progress = 1.0
+shader_parameter/max_radius = 0.9000000411200599
+shader_parameter/min_radius = 0.05
+shader_parameter/ring_thickness = 0.08
+shader_parameter/edge_softness = 0.09800000430574
+
+[sub_resource type="QuadMesh" id="QuadMesh_prphq"]
+
+[sub_resource type="Animation" id="Animation_0lppj"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("MeshInstance3D:material_override:shader_parameter/progress")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [1.0]
+}
+
+[sub_resource type="Animation" id="Animation_x1ckv"]
+resource_name = "muzzle_shockwave"
+length = 0.25
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("MeshInstance3D:material_override:shader_parameter/progress")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.25),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 1.0]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_photw"]
+_data = {
+&"RESET": SubResource("Animation_0lppj"),
+&"muzzle_shockwave": SubResource("Animation_x1ckv")
+}
+
+[node name="MuzzleShockwaveVfx" type="Node3D" unique_id=604725558]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.028024416, 1.4901161e-08, -0.05286312)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1070163895]
+material_override = SubResource("ShaderMaterial_e2f50")
+mesh = SubResource("QuadMesh_prphq")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1534491733]
+libraries/ = SubResource("AnimationLibrary_photw")
+autoplay = &"muzzle_shockwave"

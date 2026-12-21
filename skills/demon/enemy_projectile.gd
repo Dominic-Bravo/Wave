@@ -13,6 +13,7 @@ func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	if lifetime_timer != null:
 		lifetime_timer.timeout.connect(_despawn)
+		lifetime_timer.start()
 
 func attach_trail(vfx_scene: PackedScene) -> void:
 	var scene_to_use := vfx_scene if vfx_scene != null else trail_vfx_scene
