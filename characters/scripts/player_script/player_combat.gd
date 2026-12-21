@@ -5,6 +5,8 @@ extends Node
 @export var max_aim_distance := 100.0
 @export var attack_anim := "CharacterArmature|Sword_Slash"
 
+var damage_multiplier := 1.0
+
 var _cooldown_timer := 0.0
 var _player: CharacterBody3D
 var _camera: Camera3D
@@ -16,6 +18,12 @@ func setup(player: CharacterBody3D, camera: Camera3D, spell_spawn: Marker3D, ani
 	_camera = camera
 	_spell_spawn = spell_spawn
 	_anim_player = anim_player
+
+func set_damage_multiplier(value: float) -> void:
+	damage_multiplier = maxf(value, 0.1)
+
+func get_damage_multiplier() -> float:
+	return damage_multiplier
 
 func _physics_process(delta: float) -> void:
 	if _cooldown_timer > 0.0:
@@ -40,8 +48,32 @@ func try_attack(blocked: bool, can_play_anim: bool) -> void:
 	if projectile.has_method("launch"):
 		projectile.launch(aim_point)
 
+	_apply_damage_multiplier_to_projectile(projectile)
+
 	if can_play_anim and not attack_anim.is_empty() and _anim_player != null and _anim_player.has_animation(attack_anim):
 		_anim_player.play(attack_anim, 0.08)
+
+func _apply_damage_multiplier_to_projectile(projectile: Area3D) -> void:
+	if is_equal_approx(damage_multiplier, 1.0):
+		return
+
+	if projectile.has_method("set_damage_multiplier"):
+		projectile.set_damage_multiplier(damage_multiplier)
+		return
+
+	var current_dmg: Variant = projectile.get("damage")
+	if current_dmg is int:
+		var scaled_int := maxi(int(round(float(current_dmg) * damage_multiplier)), 1)
+		if projectile.has_method("set_damage"):
+			projectile.set_damage(scaled_int)
+		else:
+			projectile.set("damage", scaled_int)
+	elif current_dmg is float:
+		var scaled_float := maxf(float(current_dmg) * damage_multiplier, 0.1)
+		if projectile.has_method("set_damage"):
+			projectile.set_damage(scaled_float)
+		else:
+			projectile.set("damage", scaled_float)
 
 func _get_aim_point() -> Vector3:
 	if _camera == null:

@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://1miby7b7jmy8"]
+
+[ext_resource type="Script" uid="uid://duig5tnnol2r8" path="res://items/mystery_box/mystery_box.gd" id="1_xnmxv"]
+[ext_resource type="PackedScene" uid="uid://dvhxwssdgik23" path="res://assets/buffs/mystery_box.glb" id="2_nk1uh"]
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_t6asm"]
+data = PackedVector3Array(-0.5, 0.5, 0.5, 0.5, 0.5, 0.5, -0.5, -0.5, 0.5, 0.5, 0.5, 0.5, 0.5, -0.5, 0.5, -0.5, -0.5, 0.5, 0.5, 0.5, -0.5, -0.5, 0.5, -0.5, 0.5, -0.5, -0.5, -0.5, 0.5, -0.5, -0.5, -0.5, -0.5, 0.5, -0.5, -0.5, 0.5, 0.5, 0.5, 0.5, 0.5, -0.5, 0.5, -0.5, 0.5, 0.5, 0.5, -0.5, 0.5, -0.5, -0.5, 0.5, -0.5, 0.5, -0.5, 0.5, -0.5, -0.5, 0.5, 0.5, -0.5, -0.5, -0.5, -0.5, 0.5, 0.5, -0.5, -0.5, 0.5, -0.5, -0.5, -0.5, 0.5, 0.5, 0.5, -0.5, 0.5, 0.5, 0.5, 0.5, -0.5, -0.5, 0.5, 0.5, -0.5, 0.5, -0.5, 0.5, 0.5, -0.5, -0.5, -0.5, 0.5, 0.5, -0.5, 0.5, -0.5, -0.5, -0.5, 0.5, -0.5, 0.5, 0.5, -0.5, -0.5, -0.5, -0.5, -0.5)
+
+[node name="MysteryBox" type="Area3D" unique_id=1884583486]
+script = ExtResource("1_xnmxv")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=439822446]
+shape = SubResource("ConcavePolygonShape3D_t6asm")
+
+[node name="Root Scene" parent="." unique_id=869159636 instance=ExtResource("2_nk1uh")]
+transform = Transform3D(0.5007099, 0, 0, 0, 0.50740916, 0, 0, 0, 0.5206085, 0, 0, 0)

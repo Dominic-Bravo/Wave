@@ -2,6 +2,8 @@ extends CharacterBody3D
 
 signal health_changed(current_health: int, max_health: int)
 signal player_died
+signal speed_boost_changed(multiplier: float, time_left: float)
+signal damage_boost_changed(multiplier: float, time_left: float)
 
 enum ShoulderSide {
 	LEFT,
@@ -35,10 +37,20 @@ const JUMP_VELOCITY := 4.5
 
 @export_group("Jump Effects")
 @export var jump_shockwave_scene: PackedScene
-@export var shockwave_feet_offset := Vector3(0.0, 0.9, 0.0) # Raise Y to match mid-body height
+@export var shockwave_feet_offset := Vector3(0.0, 0.9, 0.0)
+
+@export_group("Speed Boost")
+@export var default_speed_multiplier := 1.0
+
+@export_group("Damage Boost")
+@export var default_damage_multiplier := 1.0
 
 var _target_side_offset := 0.0
 var _current_side_offset := 0.0
+var _speed_multiplier := 1.0
+var _speed_boost_timer := 0.0
+var _damage_multiplier := 1.0
+var _damage_boost_timer := 0.0
 
 @onready var camera: Camera3D = $CameraPivot/SpringArm3D/Camera3D
 @onready var spell_spawn: Marker3D = $Visual/SpellSpawnPoint
@@ -62,6 +74,8 @@ var _grabber: Node3D = null
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_speed_multiplier = default_speed_multiplier
+	_damage_multiplier = default_damage_multiplier
 
 	if camera_pivot != null:
 		camera_pivot.rotation.z = 0.0
@@ -76,12 +90,38 @@ func _ready() -> void:
 
 	if combat_comp != null and combat_comp.has_method("setup"):
 		combat_comp.setup(self, camera, spell_spawn, anim_player)
+	_sync_damage_multiplier()
 
 	if anim_comp != null and anim_comp.has_method("setup"):
 		anim_comp.setup(anim_player)
 
 func get_move_speed() -> float:
-	return SPEED
+	return _get_current_move_speed()
+
+func _get_current_move_speed() -> float:
+	return SPEED * _speed_multiplier
+
+func get_damage_multiplier() -> float:
+	return _damage_multiplier
+
+func apply_speed_boost(multiplier: float, duration: float = 5.0) -> void:
+	_speed_multiplier = maxf(multiplier, 0.1)
+	_speed_boost_timer = duration
+	speed_boost_changed.emit(_speed_multiplier, _speed_boost_timer)
+
+func apply_damage_boost(multiplier: float, duration: float = 5.0) -> void:
+	_damage_multiplier = maxf(multiplier, 0.1)
+	_damage_boost_timer = duration
+	_sync_damage_multiplier()
+	damage_boost_changed.emit(_damage_multiplier, _damage_boost_timer)
+
+func _sync_damage_multiplier() -> void:
+	if combat_comp == null:
+		return
+	if combat_comp.has_method("set_damage_multiplier"):
+		combat_comp.set_damage_multiplier(_damage_multiplier)
+	else:
+		combat_comp.set("damage_multiplier", _damage_multiplier)
 
 func is_grabbed() -> bool:
 	return _is_grabbed
@@ -110,18 +150,32 @@ func _on_died() -> void:
 	player_died.emit()
 
 func _physics_process(delta: float) -> void:
+	if _speed_boost_timer > 0.0:
+		_speed_boost_timer = maxf(_speed_boost_timer - delta, 0.0)
+		if _speed_boost_timer == 0.0:
+			_speed_multiplier = default_speed_multiplier
+			speed_boost_changed.emit(_speed_multiplier, 0.0)
+
+	if _damage_boost_timer > 0.0:
+		_damage_boost_timer = maxf(_damage_boost_timer - delta, 0.0)
+		if _damage_boost_timer == 0.0:
+			_damage_multiplier = default_damage_multiplier
+			_sync_damage_multiplier()
+			damage_boost_changed.emit(_damage_multiplier, 0.0)
+
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 
 	var dying: bool = health_comp != null and bool(health_comp.get("is_dying")) == true
 	var stunned: bool = health_comp != null and bool(health_comp.get("is_hit_stunned")) == true
 	var grabbed: bool = _is_grabbed
+	var current_speed := _get_current_move_speed()
 
 	if dying:
 		_is_free_looking = false
 		_last_input_dir = Vector2.ZERO
-		velocity.x = move_toward(velocity.x, 0.0, SPEED * 3.0 * delta)
-		velocity.z = move_toward(velocity.z, 0.0, SPEED * 3.0 * delta)
+		velocity.x = move_toward(velocity.x, 0.0, current_speed * 3.0 * delta)
+		velocity.z = move_toward(velocity.z, 0.0, current_speed * 3.0 * delta)
 		move_and_slide()
 		return
 
@@ -136,8 +190,8 @@ func _physics_process(delta: float) -> void:
 		velocity.x = 0.0
 		velocity.z = 0.0
 	elif stunned:
-		velocity.x = move_toward(velocity.x, 0.0, SPEED * 2.0 * delta)
-		velocity.z = move_toward(velocity.z, 0.0, SPEED * 2.0 * delta)
+		velocity.x = move_toward(velocity.x, 0.0, current_speed * 2.0 * delta)
+		velocity.z = move_toward(velocity.z, 0.0, current_speed * 2.0 * delta)
 	elif _is_rolling:
 		_roll_timer -= delta
 		velocity.x = _roll_dir.x * roll_speed
@@ -168,11 +222,11 @@ func _physics_process(delta: float) -> void:
 		if Input.is_action_just_pressed("roll") and is_on_floor():
 			_start_roll(move_dir)
 		elif move_dir != Vector3.ZERO:
-			velocity.x = move_dir.x * SPEED
-			velocity.z = move_dir.z * SPEED
+			velocity.x = move_dir.x * current_speed
+			velocity.z = move_dir.z * current_speed
 		else:
-			velocity.x = move_toward(velocity.x, 0, SPEED)
-			velocity.z = move_toward(velocity.z, 0, SPEED)
+			velocity.x = move_toward(velocity.x, 0.0, current_speed)
+			velocity.z = move_toward(velocity.z, 0.0, current_speed)
 
 		var wants_attack := Input.is_action_just_pressed("attack")
 		if not wants_attack and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:

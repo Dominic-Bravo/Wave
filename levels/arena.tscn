@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://hi0f5nqhsjf8" path="res://levels/script/wave_spawner.gd" id="1_svdcn"]
 [ext_resource type="PackedScene" uid="uid://dl3hcniy04or0" path="res://characters/demon.tscn" id="2_gko6y"]
+[ext_resource type="PackedScene" uid="uid://1miby7b7jmy8" path="res://items/mystery_box/mystery_box.tscn" id="3_pii03"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_ubfh8"]
 size = Vector2(100, 100)
@@ -27,3 +28,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 12.087533)
 
 [node name="Demon" parent="EnemySpawner/SpawnPoint1" unique_id=495954964 instance=ExtResource("2_gko6y")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -12.087533)
+
+[node name="MysteryBox" parent="." unique_id=1884583486 instance=ExtResource("3_pii03")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.713117, 1.3706002, 10.147687)
