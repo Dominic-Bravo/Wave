@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://b0dd6qybmxfhg"]
+
+[ext_resource type="Shader" uid="uid://dgcryb1slapyd" path="res://vfx/explosion/gpuparticles/m_explosion_cloud_particle_process_material.tres" id="1_kfpui"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_kfpui")
+shader_parameter/cloud_speed = Vector2(0, 0.8)
+shader_parameter/cloud_intensity = 0.2
+shader_parameter/explosion_color = Color(1, 0.816963, 0.014448, 1)

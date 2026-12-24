@@ -29,5 +29,32 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 12.087533)
 [node name="Demon" parent="EnemySpawner/SpawnPoint1" unique_id=495954964 instance=ExtResource("2_gko6y")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -12.087533)
 
+[node name="EnemySpawner2" type="Node3D" parent="." unique_id=429373409]
+script = ExtResource("1_svdcn")
+
+[node name="SpawnPoint1" type="Marker3D" parent="EnemySpawner2" unique_id=783565692]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 12.087533)
+
+[node name="Demon" parent="EnemySpawner2/SpawnPoint1" unique_id=128695812 instance=ExtResource("2_gko6y")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -12.087533)
+
+[node name="EnemySpawner3" type="Node3D" parent="." unique_id=1529699142]
+script = ExtResource("1_svdcn")
+
+[node name="SpawnPoint1" type="Marker3D" parent="EnemySpawner3" unique_id=1214331688]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 12.087533)
+
+[node name="Demon" parent="EnemySpawner3/SpawnPoint1" unique_id=627490113 instance=ExtResource("2_gko6y")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -12.087533)
+
+[node name="EnemySpawner4" type="Node3D" parent="." unique_id=2029711977]
+script = ExtResource("1_svdcn")
+
+[node name="SpawnPoint1" type="Marker3D" parent="EnemySpawner4" unique_id=847546516]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 12.087533)
+
+[node name="Demon" parent="EnemySpawner4/SpawnPoint1" unique_id=405492686 instance=ExtResource("2_gko6y")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -12.087533)
+
 [node name="MysteryBox" parent="." unique_id=1884583486 instance=ExtResource("3_pii03")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.713117, 1.3706002, 10.147687)

@@ -27,7 +27,7 @@ shape = SubResource("CapsuleShape3D_6p3mc")
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
 
 [node name="SpellSpawnPoint" type="Marker3D" parent="Visual" unique_id=1349199545]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1277971, -1.3044403)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22090799, 1.1277971, -0.94025373)
 
 [node name="CameraPivot" type="Node3D" parent="." unique_id=1003620499]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)

@@ -1,0 +1,330 @@
+[gd_scene format=3 uid="uid://dp3fqdaqxhxpd"]
+
+[ext_resource type="Shader" uid="uid://dgcryb1slapyd" path="res://vfx/explosion/gpuparticles/m_explosion_cloud_particle_process_material.tres" id="2_fmb5q"]
+[ext_resource type="Material" uid="uid://c33d25mixw2po" path="res://vfx/explosion/gpuparticles/explosion_cloud_particle_process_material.tres" id="3_d8dq0"]
+[ext_resource type="Shader" uid="uid://8uqs0t8c242i" path="res://vfx/explosion/shader_streak.tres" id="4_w11ui"]
+[ext_resource type="Texture2D" uid="uid://cw1t4cebme18a" path="res://vfx/explosion/textures/T_vfx_hit122.jpg" id="5_w11ui"]
+[ext_resource type="Texture2D" uid="uid://cvehiitiawc15" path="res://vfx/explosion/textures/T_cracks35.png" id="6_ghfxu"]
+[ext_resource type="Texture2D" uid="uid://c3vef1cwkla4f" path="res://vfx/explosion/textures/T_cracks33_E3.jpg" id="7_ns5yf"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ghfxu"]
+render_priority = 0
+shader = ExtResource("2_fmb5q")
+shader_parameter/cloud_speed = Vector2(0, 0.7)
+shader_parameter/cloud_intensity = 0.2
+shader_parameter/explosion_color = Color(1, 0.816963, 0.014448, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_ea2cv"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_wmlbe"]
+render_priority = -1
+shader = ExtResource("4_w11ui")
+shader_parameter/streak_color = Color(1.9452213, 1.7676315, 0.9679174, 1)
+
+[sub_resource type="Curve" id="Curve_yrd4w"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.101604275, 0.48314613), 0.0, 0.0, 0, 0, Vector2(0.29411766, 0.8764045), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="CurveTexture" id="CurveTexture_iiip5"]
+texture_mode = 1
+curve = SubResource("Curve_yrd4w")
+
+[sub_resource type="Curve" id="Curve_ns5yf"]
+_data = [Vector2(0.0091324225, 0.49438208), 0.0, 0.0, 0, 0, Vector2(0.15981737, 0.6629214), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_5ogyu"]
+curve = SubResource("Curve_ns5yf")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_yrd4w"]
+particle_flag_align_y = true
+direction = Vector3(0, 1, 0)
+spread = 90.0
+initial_velocity_min = 0.5
+initial_velocity_max = 1.0
+gravity = Vector3(0, 0, 0)
+scale_min = 5.0
+scale_max = 7.0
+scale_curve = SubResource("CurveTexture_5ogyu")
+alpha_curve = SubResource("CurveTexture_iiip5")
+hue_variation_min = -1.0
+hue_variation_max = 0.99999994
+
+[sub_resource type="QuadMesh" id="QuadMesh_gn6dl"]
+size = Vector2(0.25, 1)
+center_offset = Vector3(0, 0.4, 0)
+
+[sub_resource type="Animation" id="Animation_6dj63"]
+length = 2.0
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("OmniLight3D:light_energy")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Decal:albedo_mix")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Decal:emission_energy")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+
+[sub_resource type="Animation" id="Animation_d8dq0"]
+resource_name = "explosion_v2"
+length = 2.0
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("VFX_smoke_clouds:emitting")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0.06666666),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("VFX_streaks:emitting")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0.03333333),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("OmniLight3D:light_energy")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0.03333333, 0.93333334),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [20.0, 0.0]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("flare:emitting")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0.32),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Decal:emission_energy")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0.32, 2),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [20.0, 0.0]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Decal:albedo_mix")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0.32, 2),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [1.0, 0.0]
+}
+
+[sub_resource type="Animation" id="Animation_v6u6x"]
+resource_name = "init"
+length = 2.0
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("VFX_smoke_clouds:emitting")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("VFX_streaks:emitting")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0.0697736),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("OmniLight3D:light_energy")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.16459413),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [20.0, 0.0]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Decal:emission_energy")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0.0966096, 2),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [11.3, 0.0]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Decal:albedo_mix")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(1, 2),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [1.0, 0.0]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("flare:emitting")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_4vmv6"]
+_data = {
+&"RESET": SubResource("Animation_6dj63"),
+&"explosion_v2": SubResource("Animation_d8dq0"),
+&"init": SubResource("Animation_v6u6x")
+}
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pum43"]
+blend_mode = 1
+shading_mode = 0
+albedo_color = Color(1.353, 1.0716959, 0, 1)
+albedo_texture = ExtResource("5_w11ui")
+billboard_mode = 3
+billboard_keep_scale = true
+proximity_fade_enabled = true
+
+[sub_resource type="Curve" id="Curve_11nhk"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1e-05, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_8dryg"]
+curve = SubResource("Curve_11nhk")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_70605"]
+gravity = Vector3(0, 0, 0)
+scale_min = 12.0
+scale_max = 12.0
+scale_curve = SubResource("CurveTexture_8dryg")
+
+[sub_resource type="QuadMesh" id="QuadMesh_k3ac2"]
+
+[node name="VFX_Explosion" type="Node" unique_id=2066533809]
+
+[node name="VFX_smoke_clouds" type="GPUParticles3D" parent="." unique_id=2056783170]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.769806, 0)
+material_override = SubResource("ShaderMaterial_ghfxu")
+emitting = false
+lifetime = 0.6
+one_shot = true
+explosiveness = 0.8
+fixed_fps = 60
+process_material = ExtResource("3_d8dq0")
+draw_pass_1 = SubResource("SphereMesh_ea2cv")
+
+[node name="VFX_streaks" type="GPUParticles3D" parent="." unique_id=2035503003]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07904768, 0)
+material_override = SubResource("ShaderMaterial_wmlbe")
+emitting = false
+lifetime = 0.4
+one_shot = true
+explosiveness = 0.9
+randomness = 1.0
+fixed_fps = 60
+process_material = SubResource("ParticleProcessMaterial_yrd4w")
+draw_pass_1 = SubResource("QuadMesh_gn6dl")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=859121666]
+libraries/ = SubResource("AnimationLibrary_4vmv6")
+
+[node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=1235653116]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9149274, 0)
+light_color = Color(1, 0.513155, 0.012498736, 1)
+light_energy = 0.0
+omni_range = 10.0
+
+[node name="flare" type="GPUParticles3D" parent="." unique_id=483307695]
+material_override = SubResource("StandardMaterial3D_pum43")
+emitting = false
+amount = 1
+lifetime = 0.5
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 60
+process_material = SubResource("ParticleProcessMaterial_70605")
+draw_pass_1 = SubResource("QuadMesh_k3ac2")
+
+[node name="Decal" type="Decal" parent="." unique_id=10388487]
+size = Vector3(5, 0.5, 5)
+texture_albedo = ExtResource("6_ghfxu")
+texture_emission = ExtResource("7_ns5yf")
+emission_energy = 0.0
+modulate = Color(0.84375, 0.60360223, 0, 1)
+albedo_mix = 0.0

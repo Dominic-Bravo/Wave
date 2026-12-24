@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://d0n6qoen1bmev"]
 
 [ext_resource type="Script" uid="uid://dqkgfpr6qaje5" path="res://skills/Player/player_projectile.gd" id="1_7xk7v"]
+[ext_resource type="PackedScene" uid="uid://dp3fqdaqxhxpd" path="res://vfx/explosion/gpuparticles/explosion.tscn" id="2_omif3"]
 [ext_resource type="PackedScene" uid="uid://cav0xlmvympa8" path="res://vfx/fire_projectile/gpu.tscn" id="2_yijm8"]
 
 [sub_resource type="SphereMesh" id="SphereMesh_7xk7v"]
@@ -10,7 +11,7 @@ data = PackedVector3Array(0, 0.5, 0, 0, 0.5, 0, 0, 0.49769998, 0.0475, 0, 0.5, 0
 
 [node name="PlayerProjectile" type="Area3D" unique_id=1417950334]
 script = ExtResource("1_7xk7v")
-trail_vfx_scene = null
+explosion_scene = ExtResource("2_omif3")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=328476920]
 mesh = SubResource("SphereMesh_7xk7v")
@@ -24,3 +25,5 @@ one_shot = true
 
 [node name="VFX_Fire" parent="." unique_id=2001540027 instance=ExtResource("2_yijm8")]
 transform = Transform3D(1, 0, 0, 0, 0.029621635, 0.9995612, 0, -0.9995612, 0.029621635, 0, 0, 0)
+
+[node name="VFX_Explosion" parent="." unique_id=2066533809 instance=ExtResource("2_omif3")]

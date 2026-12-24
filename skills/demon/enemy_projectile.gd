@@ -3,11 +3,13 @@ extends Area3D
 @export var speed := 14.0
 @export var damage := 10
 @export var trail_vfx_scene: PackedScene
+@export var explosion_scene: PackedScene
 
 @onready var lifetime_timer: Timer = $LifetimeTimer
 
 var _direction := Vector3.FORWARD
 var _trail_vfx: Node3D
+var _has_exploded := false
 
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
@@ -47,7 +49,41 @@ func _on_body_entered(body: Node3D) -> void:
 	if body.is_in_group("player") and body.has_method("take_damage"):
 		body.take_damage(damage)
 
+	_spawn_explosion()
 	_despawn()
+
+func _spawn_explosion() -> void:
+	if _has_exploded or explosion_scene == null:
+		return
+	_has_exploded = true
+
+	var inst := explosion_scene.instantiate()
+	var parent := get_tree().current_scene
+	if parent == null:
+		parent = get_parent()
+	if parent != null:
+		parent.add_child(inst)
+
+	if inst is Node3D:
+		inst.global_position = global_position
+	else:
+		for node3d in inst.find_children("*", "Node3D", true, false):
+			node3d.global_position = global_position
+
+	var anim_player := inst as AnimationPlayer
+	if anim_player == null:
+		anim_player = inst.find_child("AnimationPlayer", true, false) as AnimationPlayer
+
+	if anim_player != null and anim_player.has_animation("explosion_v2"):
+		anim_player.play("explosion_v2")
+		anim_player.animation_finished.connect(func(_finished_name: String) -> void:
+			if is_instance_valid(inst):
+				inst.queue_free()
+		, CONNECT_ONE_SHOT)
+		return
+
+	if inst is GPUParticles3D:
+		inst.emitting = true
 
 func _despawn() -> void:
 	if _trail_vfx != null and is_instance_valid(_trail_vfx):

@@ -1,0 +1,43 @@
+[gd_resource type="ParticleProcessMaterial" format=3 uid="uid://c33d25mixw2po"]
+
+[sub_resource type="Curve" id="Curve_ea2cv"]
+_data = [Vector2(0.44748858, 0), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_fsfbx"]
+curve = SubResource("Curve_ea2cv")
+
+[sub_resource type="Gradient" id="Gradient_gtd41"]
+offsets = PackedFloat32Array(0.253886, 0.5699482)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_xeets"]
+gradient = SubResource("Gradient_gtd41")
+
+[sub_resource type="Curve" id="Curve_wo3sj"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.38493723, 0.24719107), 0.0, 0.0, 0, 0, Vector2(1, 0.24719107), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_gtd41"]
+curve = SubResource("Curve_wo3sj")
+
+[sub_resource type="Curve" id="Curve_nxiyh"]
+_data = [Vector2(0, 0.26966298), 0.0, 0.0, 0, 0, Vector2(0.1, 0.5), 0.0, 0.0, 0, 0, Vector2(0.4, 1), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 4
+metadata/_snap_enabled = true
+metadata/_snap_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_wo3sj"]
+curve = SubResource("Curve_nxiyh")
+
+[resource]
+emission_shape = 1
+emission_sphere_radius = 0.2
+radial_velocity_min = 6.4999776
+radial_velocity_max = 7.4999776
+radial_velocity_curve = SubResource("CurveTexture_gtd41")
+gravity = Vector3(0, 0, 0)
+scale_min = 1.6999999
+scale_max = 1.8
+scale_curve = SubResource("CurveTexture_wo3sj")
+color_ramp = SubResource("GradientTexture1D_xeets")
+alpha_curve = SubResource("CurveTexture_fsfbx")
