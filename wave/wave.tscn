@@ -5,7 +5,6 @@
 [ext_resource type="PackedScene" uid="uid://dr81vrnqgg7hq" path="res://characters/player.tscn" id="2_eyas6"]
 [ext_resource type="PackedScene" uid="uid://bxak1yoaxxesv" path="res://wave/tree_prop.tscn" id="3_o8h1o"]
 [ext_resource type="PackedScene" uid="uid://biyr2b0sa07dk" path="res://wave/grass_tuff.tscn" id="4_w5smd"]
-[ext_resource type="Script" uid="uid://hi0f5nqhsjf8" path="res://levels/script/wave_spawner.gd" id="6_w5smd"]
 [ext_resource type="PackedScene" uid="uid://dl3hcniy04or0" path="res://characters/demon.tscn" id="7_o6i5a"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_3d5gf"]
@@ -22,9 +21,16 @@ glow_enabled = true
 
 [sub_resource type="BoxMesh" id="BoxMesh_o6i5a"]
 
-[node name="Wave" type="Node3D" unique_id=960522592]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.0340924, 0)
+[sub_resource type="Curve3D" id="Curve3D_w5smd"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 11.060293, 0.7688141, 0.40154648, 0, 0, 0, 0, 0, 0, 29.922924, 2.024908, 1.2788334, 0, 0, 0, 0, 0, 0, 34.18923, 5.7924156, -10.696783, 0, 0, 0, 0, 0, 0, 28.73267, 9.199726, -24.128546, 0, 0, 0, 0, 0, 0, 11.036694, 6.8747406, -20.94443, 0, 0, 0, 0, 0, 0, -3.043271, 10.041538, -35.943596, 0, 0, 0, 0, 0, 0, -32.463757, 7.1954384, -34.21218, 0, 0, 0, 0, 0, 0, -37.38553, 3.1066704, -21.296839, 0, 0, 0, 0, 0, 0, -15.57095, 4.589855, -20.388884, 0, 0, 0, 0, 0, 0, -25.616495, -1.8639755, -0.63869476, 0, 0, 0, 0, 0, 0, -26.994831, -8.478153, 22.092094, 0, 0, 0, 0, 0, 0, 10.879917, -9.921246, 37.711605, 0, 0, 0, 0, 0, 0, 21.270575, -5.632038, 25.622913, 0, 0, 0, 0, 0, 0, 12.5451355, -1.3428383, 8.196277),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 14
+
+[node name="Wave" type="Node3D" unique_id=960522592 node_paths=PackedStringArray("fixed_path_node")]
 script = ExtResource("1_clcbl")
+fixed_path_node = NodePath("Path3D")
 obstacle_scene = ExtResource("2_8tkod")
 tree_scene = ExtResource("3_o8h1o")
 grass_scene = ExtResource("4_w5smd")
@@ -42,12 +48,9 @@ shadow_enabled = true
 mesh = SubResource("BoxMesh_o6i5a")
 
 [node name="Player" parent="." unique_id=234776359 instance=ExtResource("2_eyas6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.850451, 0)
 
-[node name="EnemySpawner2" type="Node3D" parent="." unique_id=1715462323]
-script = ExtResource("6_w5smd")
+[node name="Demon" parent="." unique_id=1898290808 instance=ExtResource("7_o6i5a")]
 
-[node name="SpawnPoint1" type="Marker3D" parent="EnemySpawner2" unique_id=1958204983]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 12.087533)
-
-[node name="Demon" parent="EnemySpawner2/SpawnPoint1" unique_id=495954964 instance=ExtResource("7_o6i5a")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -12.087533)
+[node name="Path3D" type="Path3D" parent="." unique_id=1919566969]
+curve = SubResource("Curve3D_w5smd")

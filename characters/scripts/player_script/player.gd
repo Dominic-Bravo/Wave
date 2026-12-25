@@ -11,7 +11,7 @@ enum ShoulderSide {
 }
 
 const SPEED := 5.0
-const JUMP_VELOCITY := 4.5
+const JUMP_VELOCITY := 8
 
 @export_group("Camera & Mouse Look")
 @export var mouse_sensitivity := 0.0025
@@ -135,7 +135,8 @@ func _on_died() -> void:
 	_is_rolling = false
 	player_died.emit()
 
-func _physics_process(delta: float) -> void:
+func _physics_process(delta: float) -> void:	
+	
 	if _speed_boost_timer > 0.0:
 		_speed_boost_timer = maxf(_speed_boost_timer - delta, 0.0)
 		if _speed_boost_timer == 0.0:
@@ -216,10 +217,10 @@ func _physics_process(delta: float) -> void:
 
 	_last_input_dir = input_dir
 	move_and_slide()
-
+	
 	if anim_comp != null and anim_comp.has_method("update_state"):
 		anim_comp.update_state(input_dir, is_on_floor(), _is_rolling, stunned or dying)
-
+	
 func _spawn_jump_shockwave() -> void:
 	if jump_shockwave_scene == null:
 		return

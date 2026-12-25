@@ -1,0 +1,53 @@
+[gd_scene format=3 uid="uid://dlnup6jfuk3bl"]
+
+[ext_resource type="PackedScene" uid="uid://dr81vrnqgg7hq" path="res://characters/player.tscn" id="1_2mgkc"]
+[ext_resource type="Script" uid="uid://dkatk1ovqgxjo" path="res://levels/script/procedural/terrain_generator.gd" id="1_tsgde"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_tsgde"]
+sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+ground_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+
+[sub_resource type="Sky" id="Sky_pmfem"]
+sky_material = SubResource("ProceduralSkyMaterial_tsgde")
+
+[sub_resource type="Environment" id="Environment_w32yo"]
+background_mode = 2
+sky = SubResource("Sky_pmfem")
+glow_enabled = true
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_712nc"]
+albedo_color = Color(0.15686275, 0.49019608, 0.6666667, 1)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_pmfem"]
+material = SubResource("StandardMaterial3D_712nc")
+size = Vector2(240, 240)
+
+[node name="World" type="Node3D" unique_id=1556775630]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1556256814]
+environment = SubResource("Environment_w32yo")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=223499409]
+transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
+shadow_enabled = true
+
+[node name="Island" type="Node3D" parent="." unique_id=1636456616]
+
+[node name="TerrainGenerator" type="Node3D" parent="Island" unique_id=258333979]
+script = ExtResource("1_tsgde")
+
+[node name="MountainGenerator" type="Node3D" parent="Island" unique_id=1940963703]
+
+[node name="Water" type="Node3D" parent="Island" unique_id=1777808061]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Island/Water" unique_id=99170003]
+mesh = SubResource("PlaneMesh_pmfem")
+
+[node name="PathNetwork" type="Node3D" parent="." unique_id=413909139]
+
+[node name="EnvironmentObjects" type="Node3D" parent="." unique_id=1707132444]
+
+[node name="WorldManager" type="Node3D" parent="." unique_id=1923292116]
+
+[node name="Player" parent="." unique_id=234776359 instance=ExtResource("1_2mgkc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11043632, 0)
