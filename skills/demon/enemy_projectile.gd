@@ -10,8 +10,10 @@ extends Area3D
 var _direction := Vector3.FORWARD
 var _trail_vfx: Node3D
 var _has_exploded := false
+var _has_hit := false
 
 func _ready() -> void:
+	monitoring = true
 	body_entered.connect(_on_body_entered)
 	if lifetime_timer != null:
 		lifetime_timer.timeout.connect(_despawn)
@@ -40,11 +42,39 @@ func launch(target_pos: Vector3) -> void:
 		_direction = (-global_transform.basis.z).normalized()
 
 func _physics_process(delta: float) -> void:
-	global_position += _direction * speed * delta
+	if _has_hit:
+		return
+
+	var start_pos := global_position
+	var end_pos := start_pos + _direction * speed * delta
+
+	# Raycast along this frame's path to reliably catch terrain and obstacles
+	var space_state := get_world_3d().direct_space_state
+	if space_state != null:
+		var query := PhysicsRayQueryParameters3D.create(start_pos, end_pos, collision_mask)
+		query.collide_with_bodies = true
+		query.collide_with_areas = false
+		query.exclude = [get_rid()]
+
+		var hit := space_state.intersect_ray(query)
+		if not hit.is_empty():
+			var collider := hit.get("collider") as Node3D
+			if collider != null and not collider.is_in_group("enemy"):
+				global_position = hit.get("position", end_pos)
+				_handle_hit(collider)
+				return
+
+	global_position = end_pos
 
 func _on_body_entered(body: Node3D) -> void:
-	if body.is_in_group("enemy"):
+	if _has_hit or body.is_in_group("enemy"):
 		return
+	_handle_hit(body)
+
+func _handle_hit(body: Node3D) -> void:
+	if _has_hit:
+		return
+	_has_hit = true
 
 	if body.is_in_group("player") and body.has_method("take_damage"):
 		body.take_damage(damage)

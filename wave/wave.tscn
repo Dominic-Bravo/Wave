@@ -1,0 +1,53 @@
+[gd_scene format=3 uid="uid://lslwpfm4axm3"]
+
+[ext_resource type="Script" uid="uid://cmtsb63oijbbo" path="res://wave/wave.gd" id="1_clcbl"]
+[ext_resource type="PackedScene" uid="uid://bxqepidw2ccpy" path="res://wave/obstacle.tscn" id="2_8tkod"]
+[ext_resource type="PackedScene" uid="uid://dr81vrnqgg7hq" path="res://characters/player.tscn" id="2_eyas6"]
+[ext_resource type="PackedScene" uid="uid://bxak1yoaxxesv" path="res://wave/tree_prop.tscn" id="3_o8h1o"]
+[ext_resource type="PackedScene" uid="uid://biyr2b0sa07dk" path="res://wave/grass_tuff.tscn" id="4_w5smd"]
+[ext_resource type="Script" uid="uid://hi0f5nqhsjf8" path="res://levels/script/wave_spawner.gd" id="6_w5smd"]
+[ext_resource type="PackedScene" uid="uid://dl3hcniy04or0" path="res://characters/demon.tscn" id="7_o6i5a"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_3d5gf"]
+sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+ground_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+
+[sub_resource type="Sky" id="Sky_jgm86"]
+sky_material = SubResource("ProceduralSkyMaterial_3d5gf")
+
+[sub_resource type="Environment" id="Environment_8tkod"]
+background_mode = 2
+sky = SubResource("Sky_jgm86")
+glow_enabled = true
+
+[sub_resource type="BoxMesh" id="BoxMesh_o6i5a"]
+
+[node name="Wave" type="Node3D" unique_id=960522592]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.0340924, 0)
+script = ExtResource("1_clcbl")
+obstacle_scene = ExtResource("2_8tkod")
+tree_scene = ExtResource("3_o8h1o")
+grass_scene = ExtResource("4_w5smd")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=903337033]
+environment = SubResource("Environment_8tkod")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=896733967]
+transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
+shadow_enabled = true
+
+[node name="WorldRoot" type="Node3D" parent="." unique_id=1263809489]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="WorldRoot" unique_id=1046132656]
+mesh = SubResource("BoxMesh_o6i5a")
+
+[node name="Player" parent="." unique_id=234776359 instance=ExtResource("2_eyas6")]
+
+[node name="EnemySpawner2" type="Node3D" parent="." unique_id=1715462323]
+script = ExtResource("6_w5smd")
+
+[node name="SpawnPoint1" type="Marker3D" parent="EnemySpawner2" unique_id=1958204983]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 12.087533)
+
+[node name="Demon" parent="EnemySpawner2/SpawnPoint1" unique_id=495954964 instance=ExtResource("7_o6i5a")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -12.087533)
