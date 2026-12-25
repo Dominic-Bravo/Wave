@@ -11,17 +11,35 @@ extends Node3D
 @export var island_radius: float = 28.0
 @export var center_clear_radius: float = 4.0
 
-# Fixed navigable path settings (uses the Y heights of your drawn Path3D points!)
-@export var path_half_width: float = 3.0
-@export var path_blend_width: float = 3.0
-@export var path_elevation_scale: float = 1.0
-@export var show_path_markers: bool = false
+# Path width & blending
+@export var path_half_width: float = 3.2
+@export var path_blend_width: float = 4.5
+@export var allow_props_on_path: bool = true
+@export var path_clear_margin: float = 0.85
 
-# Surrounding terrain settings (randomized per run)
-@export var cliff_height: float = 8.0
-@export var interior_peak_height: float = 5.0
-@export var rolling_slope_height: float = 1.6
+# Randomized path slopes & steep climbs/drops per run
+@export var path_slope_height: float = 2.5
+@export var path_steep_height: float = 3.0
+@export var path_profile_frequency: float = 0.08
+
+# Surrounding mountains & outer boundary (randomized per run)
+@export var mountain_height: float = 5.5
+@export var mountain_frequency: float = 0.022
+@export var cliff_height: float = 6.0
 @export var min_solid_spacing: float = 3.5
+
+# Min / Max counts to generate per run
+@export_group("Prop Spawn Counts")
+@export var obstacle_count_min: int = 6
+@export var obstacle_count_max: int = 14
+@export var tree_count_min: int = 12
+@export var tree_count_max: int = 28
+@export var grass_count_min: int = 60
+@export var grass_count_max: int = 140
+
+@export_group("Prop Scatter & Spacing")
+@export var prop_scatter_radius_ratio: float = 1.0
+@export_range(0.0, 1.0, 0.05) var path_bias_ratio: float = 0.0
 
 @export var obstacle_y_offset: float = 0.0
 @export var tree_y_offset: float = -0.05
@@ -30,21 +48,24 @@ extends Node3D
 @onready var world_root: Node3D = $WorldRoot
 
 var path_points_3d: PackedVector3Array = PackedVector3Array()
-var rolling_noise: FastNoiseLite
-var peak_noise: FastNoiseLite
+var mountain_noise: FastNoiseLite
+var path_elev_noise: FastNoiseLite
 var terrain_body: StaticBody3D
 var solid_positions: Array[Vector2] = []
 
 func _ready() -> void:
-	build_fixed_path()
-
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
 	var run_seed := rng.randi()
-	print("Island seed: ", run_seed, " | Path points: ", path_points_3d.size())
+	print("Island seed: ", run_seed, " | radius: ", island_radius, " | scatter ratio: ", prop_scatter_radius_ratio)
 	generate_world(run_seed)
 
-func build_fixed_path() -> void:
+func _roll_count(rng: RandomNumberGenerator, min_val: int, max_val: int) -> int:
+	var low := mini(min_val, max_val)
+	var high := maxi(min_val, max_val)
+	return rng.randi_range(low, high)
+
+func build_varied_path(rng: RandomNumberGenerator) -> void:
 	path_points_3d.clear()
 	if fixed_path_node == null or fixed_path_node.curve == null:
 		push_warning("Assign a Path3D with points to fixed_path_node.")
@@ -56,15 +77,32 @@ func build_fixed_path() -> void:
 		push_warning("Path3D curve has no length. Add at least 2 points.")
 		return
 
+	path_elev_noise = FastNoiseLite.new()
+	path_elev_noise.seed = rng.randi()
+	path_elev_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	path_elev_noise.frequency = path_profile_frequency
+
+	var phase := rng.randf_range(0.0, TAU)
+	var steep_mult := rng.randf_range(0.5, 1.35)
 	var sample_count := 128
+
 	for i in range(sample_count + 1):
-		var t := (float(i) / float(sample_count)) * total_len
-		var pt_world := fixed_path_node.to_global(curve.sample_baked(t, true))
-		pt_world.y *= path_elevation_scale
+		var frac := float(i) / float(sample_count)
+		var dist_along := frac * total_len
+		var pt_world := fixed_path_node.to_global(curve.sample_baked(dist_along, true))
+
+		var n := path_elev_noise.get_noise_1d(dist_along * 12.0)
+		var wave := sin(dist_along * path_profile_frequency * 4.0 + phase)
+		var steep_wave := pow(clampf(cos(dist_along * path_profile_frequency * 2.2 + phase * 0.7), 0.0, 1.0), 3.0)
+
+		var slope_offset := (n * 0.6 + wave * 0.4) * path_slope_height
+		var steep_offset := steep_wave * path_steep_height * steep_mult
+
+		var start_ease := smoothstep(0.0, 0.12, frac)
+		pt_world.y += (slope_offset + steep_offset) * start_ease
 		path_points_3d.append(pt_world)
 
 func _closest_path_info_2d(x: float, z: float) -> Dictionary:
-	# Returns {"dist": float, "y": float} along the closest path segment in XZ
 	if path_points_3d.size() < 2:
 		return {"dist": INF, "y": 0.0}
 
@@ -97,7 +135,6 @@ func distance_to_fixed_path_2d(x: float, z: float) -> float:
 	return float(_closest_path_info_2d(x, z)["dist"])
 
 func get_path_blend_and_height(x: float, z: float) -> Vector2:
-	# Returns Vector2(blend_factor [0..1], target_path_y)
 	var info := _closest_path_info_2d(x, z)
 	var d: float = info["dist"]
 	var py: float = info["y"]
@@ -118,53 +155,42 @@ func generate_world(seed_value: int) -> void:
 	for child in world_root.get_children():
 		child.queue_free()
 
-	rolling_noise = FastNoiseLite.new()
-	rolling_noise.seed = seed_value
-	rolling_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-	rolling_noise.frequency = 0.035
-
-	peak_noise = FastNoiseLite.new()
-	peak_noise.seed = seed_value + 4099
-	peak_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-	peak_noise.frequency = 0.085
-
 	var rng := RandomNumberGenerator.new()
-	rng.seed = seed_value + 999
+	rng.seed = seed_value
 
-	build_low_poly_island_mesh()
-	if show_path_markers:
-		spawn_path_debug_markers()
+	mountain_noise = FastNoiseLite.new()
+	mountain_noise.seed = rng.randi()
+	mountain_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	mountain_noise.frequency = mountain_frequency
+
+	build_varied_path(rng)
+	build_island_mesh()
 	position_player()
-	place_obstacles(rng, 8)
-	place_trees(rng, 18)
-	place_grass(rng, 90)
+
+	var obstacle_target := _roll_count(rng, obstacle_count_min, obstacle_count_max)
+	var tree_target := _roll_count(rng, tree_count_min, tree_count_max)
+	var grass_target := _roll_count(rng, grass_count_min, grass_count_max)
+
+	place_obstacles(rng, obstacle_target)
+	place_trees(rng, tree_target)
+	place_grass(rng, grass_target)
 
 func get_terrain_height(x: float, z: float) -> float:
 	var dist := Vector2(x, z).length()
 	var r_norm := dist / maxf(island_radius, 0.001)
 
-	var roll_raw := (rolling_noise.get_noise_2d(x, z) + 1.0) * 0.5
-	var rolling_h := roll_raw * rolling_slope_height
+	var m_raw := (mountain_noise.get_noise_2d(x, z) + 1.0) * 0.5
+	var center_factor := smoothstep(center_clear_radius * 0.6, center_clear_radius * 2.2, dist)
+	var hills_and_mountains := pow(m_raw, 1.5) * mountain_height * center_factor
 
-	var peak_n := absf(peak_noise.get_noise_2d(x, z))
-	var ridge := clampf(1.0 - peak_n * 1.65, 0.0, 1.0)
-	var steep_peaks_h := pow(ridge, 2.3) * interior_peak_height
-
-	var center_factor := smoothstep(center_clear_radius * 0.5, center_clear_radius * 1.8, dist)
-	var interior_h := rolling_h + steep_peaks_h * center_factor
-
-	var cliff_rise := pow(clampf((r_norm - 0.80) / 0.20, 0.0, 1.0), 3.2) * cliff_height
-
+	var rim_rise := pow(clampf((r_norm - 0.82) / 0.18, 0.0, 1.0), 2.6) * cliff_height
 	var edge_drop := 0.0
 	if r_norm > 1.0:
-		edge_drop = pow(clampf((r_norm - 1.0) / 0.25, 0.0, 1.0), 1.6) * (cliff_height + 5.0)
+		edge_drop = pow(clampf((r_norm - 1.0) / 0.25, 0.0, 1.0), 1.5) * (cliff_height + 5.0)
 
-	var surrounding_h := interior_h + cliff_rise - edge_drop
+	var surrounding_h := hills_and_mountains + rim_rise - edge_drop
 	var path_info := get_path_blend_and_height(x, z)
-	var blend := path_info.x
-	var path_y := path_info.y
-
-	return lerpf(surrounding_h, path_y, blend)
+	return lerpf(surrounding_h, path_info.y, path_info.x)
 
 func get_surface_y(x: float, z: float, extra_offset: float = 0.0) -> float:
 	var base_y := terrain_body.global_position.y if terrain_body and terrain_body.is_inside_tree() else world_root.global_position.y
@@ -186,21 +212,7 @@ func position_player() -> void:
 	if player is CharacterBody3D:
 		player.velocity = Vector3.ZERO
 
-func spawn_path_debug_markers() -> void:
-	if path_points_3d.size() < 2:
-		return
-
-	var step: int = max(1, path_points_3d.size() / 16)
-	for i in range(0, path_points_3d.size(), step):
-		var pt := path_points_3d[i]
-		var marker := MeshInstance3D.new()
-		var box := BoxMesh.new()
-		box.size = Vector3(0.45, 0.12, 0.45)
-		marker.mesh = box
-		world_root.add_child(marker)
-		marker.global_position = Vector3(pt.x, get_surface_y(pt.x, pt.z, 0.06), pt.z)
-
-func build_low_poly_island_mesh() -> void:
+func build_island_mesh() -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 
@@ -241,26 +253,49 @@ func build_low_poly_island_mesh() -> void:
 func can_place_solid(pos_2d: Vector2) -> bool:
 	if pos_2d.length() < center_clear_radius:
 		return false
-	if distance_to_fixed_path_2d(pos_2d.x, pos_2d.y) < path_half_width * 0.95:
+	if not allow_props_on_path and distance_to_fixed_path_2d(pos_2d.x, pos_2d.y) < path_half_width * path_clear_margin:
 		return false
 	for existing in solid_positions:
 		if pos_2d.distance_to(existing) < min_solid_spacing:
 			return false
 	return true
 
+func _sample_prop_position(rng: RandomNumberGenerator, min_r: float, max_r: float, near_path_max_offset: float) -> Vector2:
+	var safe_min_r := maxf(0.0, minf(min_r, max_r))
+	var safe_max_r := maxf(safe_min_r + 0.1, max_r)
+
+	if path_points_3d.size() >= 2 and path_bias_ratio > 0.0 and rng.randf() < path_bias_ratio:
+		var idx := rng.randi_range(0, path_points_3d.size() - 2)
+		var a3 := path_points_3d[idx]
+		var b3 := path_points_3d[idx + 1]
+		var a := Vector2(a3.x, a3.z)
+		var b := Vector2(b3.x, b3.z)
+		var seg := b - a
+		if seg.length_squared() > 0.0001:
+			var t := rng.randf()
+			var base_pt := a + seg * t
+			var normal_2d := Vector2(-seg.y, seg.x).normalized()
+			var side := -1.0 if rng.randf() < 0.5 else 1.0
+			var offset := rng.randf_range(0.0, maxf(near_path_max_offset, 0.5))
+			return base_pt + normal_2d * (side * offset)
+
+	var r_sq := rng.randf_range(safe_min_r * safe_min_r, safe_max_r * safe_max_r)
+	var radius := sqrt(r_sq)
+	var angle := rng.randf_range(0.0, TAU)
+	return Vector2(cos(angle), sin(angle)) * radius
+
 func place_obstacles(rng: RandomNumberGenerator, count: int) -> void:
-	if not obstacle_scene:
+	if not obstacle_scene or count <= 0:
 		return
 	var placed := 0
 	var attempts := 0
-	var max_r := island_radius * 0.75
+	var max_r := island_radius * prop_scatter_radius_ratio
 
-	while placed < count and attempts < count * 20:
+	while placed < count and attempts < count * 50:
 		attempts += 1
-		var angle := rng.randf_range(0.0, TAU)
-		var radius := rng.randf_range(center_clear_radius + 0.5, max_r)
-		var pos_2d := Vector2(cos(angle), sin(angle)) * radius
-
+		var pos_2d := _sample_prop_position(rng, 0.0, max_r, path_half_width + 6.0)
+		if pos_2d.length() > max_r:
+			continue
 		if not can_place_solid(pos_2d):
 			continue
 
@@ -271,26 +306,25 @@ func place_obstacles(rng: RandomNumberGenerator, count: int) -> void:
 		inst.global_position = Vector3(pos_2d.x, y, pos_2d.y)
 		solid_positions.append(pos_2d)
 		placed += 1
+	print("Obstacles placed: ", placed, "/", count)
 
 func place_trees(rng: RandomNumberGenerator, count: int) -> void:
-	if not tree_scene:
+	if not tree_scene or count <= 0:
 		return
 	var placed := 0
 	var attempts := 0
-	var min_r := center_clear_radius + 1.0
-	var max_r := island_radius * 0.92
+	var max_r := island_radius * prop_scatter_radius_ratio
 
-	while placed < count and attempts < count * 20:
+	while placed < count and attempts < count * 50:
 		attempts += 1
-		var angle := rng.randf_range(0.0, TAU)
-		var radius := rng.randf_range(min_r, max_r)
-		var pos_2d := Vector2(cos(angle), sin(angle)) * radius
-
+		var pos_2d := _sample_prop_position(rng, 0.0, max_r, path_half_width + 8.0)
+		if pos_2d.length() > max_r:
+			continue
 		if not can_place_solid(pos_2d):
 			continue
 
 		var h := get_terrain_height(pos_2d.x, pos_2d.y)
-		if h < -1.0:
+		if h < -10.0:
 			continue
 
 		var y := get_surface_y(pos_2d.x, pos_2d.y, tree_y_offset)
@@ -302,26 +336,39 @@ func place_trees(rng: RandomNumberGenerator, count: int) -> void:
 		inst.rotation.y = rng.randf_range(0.0, TAU)
 		solid_positions.append(pos_2d)
 		placed += 1
+	print("Trees placed: ", placed, "/", count)
 
 func place_grass(rng: RandomNumberGenerator, count: int) -> void:
-	if not grass_scene:
+	if not grass_scene or count <= 0:
 		return
-	var max_r := island_radius * 0.9
+	var max_r := island_radius * prop_scatter_radius_ratio
+	var placed := 0
+	var attempts := 0
 
-	for _i in range(count):
-		var angle := rng.randf_range(0.0, TAU)
-		var radius := rng.randf_range(1.5, max_r)
-		var x := cos(angle) * radius
-		var z := sin(angle) * radius
-		var h := get_terrain_height(x, z)
-
-		if h < -1.0:
+	while placed < count and attempts < count * 40:
+		attempts += 1
+		var pos_2d := _sample_prop_position(rng, 0.0, max_r, path_half_width + 6.0)
+		if pos_2d.length() > max_r:
 			continue
 
-		var y := get_surface_y(x, z, grass_y_offset)
+		var h := get_terrain_height(pos_2d.x, pos_2d.y)
+		if h < -10.0:
+			continue
+
+		var y := get_surface_y(pos_2d.x, pos_2d.y, grass_y_offset)
 		var inst := grass_scene.instantiate() as Node3D
 		var s := rng.randf_range(0.7, 1.3)
 		inst.scale = Vector3(s, s, s)
 		world_root.add_child(inst)
-		inst.global_position = Vector3(x, y, z)
+		inst.global_position = Vector3(pos_2d.x, y, pos_2d.y)
 		inst.rotation.y = rng.randf_range(0.0, TAU)
+		placed += 1
+	print("Grass placed: ", placed, "/", count)
+
+	var max_placed_dist := 0.0
+	for child in world_root.get_children():
+		if child == terrain_body:
+			continue
+		var d := Vector2(child.global_position.x, child.global_position.z).length()
+		max_placed_dist = maxf(max_placed_dist, d)
+	print("Max prop distance from origin: ", snappedf(max_placed_dist, 0.01), " / ", island_radius * prop_scatter_radius_ratio)
