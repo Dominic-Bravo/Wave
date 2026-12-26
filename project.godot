@@ -179,6 +179,11 @@ attack={
 
 joypads/ignore_joypad_on_unfocused_application=true
 
+[layer_names]
+
+3d_physics/layer_7="PlayerProjectiles"
+3d_physics/layer_8="EnemyProjectiles"
+
 [physics]
 
 3d/physics_engine="Jolt Physics"
